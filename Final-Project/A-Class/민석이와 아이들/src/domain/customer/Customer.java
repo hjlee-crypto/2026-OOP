@@ -40,13 +40,6 @@ public class Customer {
         return true;
     }
 
-    public boolean removePurchaseAmount(int amount) {
-        if (amount <= 0 || amount > totalPurchaseAmount) return false;
-        totalPurchaseAmount -= amount;
-        updateGrade();
-        return true;
-    }
-
     private void updateGrade() {
         grade = MembershipGrade.fromPurchaseAmount(totalPurchaseAmount);
     }

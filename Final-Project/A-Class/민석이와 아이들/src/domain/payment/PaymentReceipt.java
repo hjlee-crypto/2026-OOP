@@ -8,7 +8,6 @@ public class PaymentReceipt {
     private final int amount;
     private final int earnedPoints;
     private final int purchaseAmount;
-    private boolean refunded;
 
     PaymentReceipt(Customer customer, PaymentMethod paymentMethod, int amount,
                    int earnedPoints, int purchaseAmount) {
@@ -24,6 +23,4 @@ public class PaymentReceipt {
     public int getAmount() { return amount; }
     public int getEarnedPoints() { return earnedPoints; }
     public int getPurchaseAmount() { return purchaseAmount; }
-    public boolean isRefunded() { return refunded; }
-    void markRefunded() { refunded = true; }
 }

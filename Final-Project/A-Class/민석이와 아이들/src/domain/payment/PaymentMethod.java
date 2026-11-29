@@ -2,7 +2,6 @@ package domain.payment;
 
 public interface PaymentMethod {
     boolean pay(int amount);
-    boolean refund(int amount);
 
     // 기본적으로 구매 실적과 적립 대상이다. 포인트 결제만 재정의한다.
     default boolean earnsRewards() { return true; }

@@ -22,19 +22,4 @@ public class PaymentService {
         if (purchaseAmount > 0) customer.addPurchaseAmount(purchaseAmount);
         return new PaymentReceipt(customer, method, amount, earnedPoints, purchaseAmount);
     }
-
-    // 전체 환불만 지원한다. 원래 결제 당시의 적립액과 실적을 회수한다.
-    public boolean refund(PaymentReceipt receipt) {
-        if (receipt == null || receipt.isRefunded()) return false;
-        Customer customer = receipt.getCustomer();
-        int earned = receipt.getEarnedPoints();
-        int purchase = receipt.getPurchaseAmount();
-        if (customer.getPoints() < earned || customer.getTotalPurchaseAmount() < purchase) return false;
-        if (!receipt.getPaymentMethod().refund(receipt.getAmount())) return false;
-
-        if (earned > 0) customer.usePoints(earned);
-        if (purchase > 0) customer.removePurchaseAmount(purchase);
-        receipt.markRefunded();
-        return true;
-    }
 }
