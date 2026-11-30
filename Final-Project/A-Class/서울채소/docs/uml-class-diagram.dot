@@ -1,0 +1,129 @@
+digraph UML {
+  graph [rankdir=BT, nodesep=0.18, ranksep=0.35, fontname="Noto Sans CJK KR", splines=true, pad=0.1, newrank=true];
+  node  [shape=plain, fontname="Noto Sans CJK KR", fontsize=10];
+  edge  [fontname="Noto Sans CJK KR", fontsize=9, color="#3A4A5C"];
+
+  // ---------- 인터페이스 / 추상 ----------
+  Loanable [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="#E8F1FA" color="#3A6EA5">
+    <tr><td><i>«interface»</i><br/><b>Loanable</b></td></tr><hr/>
+    <tr><td align="left">+ isAvailable(): boolean<br align="left"/>+ markBorrowed(): void<br align="left"/>+ markReturned(): void<br align="left"/></td></tr></table>>];
+
+  Member [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="#FFF6E5" color="#B7791F">
+    <tr><td><i>«abstract»</i><br/><b><i>Member</i></b></td></tr><hr/>
+    <tr><td align="left">- id: Long<br align="left"/>- name: String<br align="left"/>- phone: String<br align="left"/>- currentLoanCount: int<br align="left"/></td></tr><hr/>
+    <tr><td align="left"><i>+ getMaxLoanCount(): int</i><br align="left"/><i>+ getLoanPeriodDays(): int</i><br align="left"/><i>+ getGrade(): MemberGrade</i><br align="left"/>+ canBorrow(): boolean<br align="left"/>+ increaseLoanCount()<br align="left"/>+ decreaseLoanCount()<br align="left"/></td></tr></table>>];
+
+  LateFeePolicy [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="#E8F1FA" color="#3A6EA5">
+    <tr><td><i>«interface»</i><br/><b>LateFeePolicy</b></td></tr><hr/>
+    <tr><td align="left">+ calculateFee(overdueDays: long): long<br align="left"/></td></tr></table>>];
+
+  Searchable [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="#E8F1FA" color="#3A6EA5">
+    <tr><td><i>«interface»</i><br/><b>Searchable&lt;T&gt;</b></td></tr><hr/>
+    <tr><td align="left">+ search(keyword): List&lt;T&gt;<br align="left"/></td></tr></table>>];
+
+  Repository [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="#E8F1FA" color="#3A6EA5">
+    <tr><td><i>«interface»</i><br/><b>Repository&lt;T, ID&gt;</b></td></tr><hr/>
+    <tr><td align="left">+ save(T): T<br align="left"/>+ findById(ID): Optional&lt;T&gt;<br align="left"/>+ findAll(): List&lt;T&gt;<br align="left"/>+ delete(ID)<br align="left"/>+ existsById(ID): boolean<br align="left"/></td></tr></table>>];
+
+  LoanQueryRepository [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="#E8F1FA" color="#3A6EA5">
+    <tr><td><i>«interface»</i><br/><b>LoanQueryRepository</b></td></tr><hr/>
+    <tr><td align="left">+ findActiveLoanByBookId(bookId)<br align="left"/>+ findActiveLoansByMemberId(memberId)<br align="left"/>+ findOverdueLoans(today)<br align="left"/></td></tr></table>>];
+
+  // ---------- 구체 클래스 ----------
+  Book [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="white" color="#3A4A5C">
+    <tr><td><b>Book</b></td></tr><hr/>
+    <tr><td align="left">- id: Long<br align="left"/>- title, author, isbn: String<br align="left"/>- category: Category<br align="left"/>- status: BookStatus<br align="left"/></td></tr><hr/>
+    <tr><td align="left">+ isAvailable(): boolean<br align="left"/>+ markBorrowed()<br align="left"/>+ markReturned()<br align="left"/></td></tr></table>>];
+
+  RegularMember [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="white" color="#3A4A5C">
+    <tr><td><b>RegularMember</b></td></tr><hr/>
+    <tr><td align="left">+ getMaxLoanCount(): 3<br align="left"/>+ getLoanPeriodDays(): 14<br align="left"/></td></tr></table>>];
+  PremiumMember [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="white" color="#3A4A5C">
+    <tr><td><b>PremiumMember</b></td></tr><hr/>
+    <tr><td align="left">+ getMaxLoanCount(): 5<br align="left"/>+ getLoanPeriodDays(): 30<br align="left"/></td></tr></table>>];
+
+  Loan [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="white" color="#3A4A5C">
+    <tr><td><b>Loan</b></td></tr><hr/>
+    <tr><td align="left">- id: Long<br align="left"/>- book: Book<br align="left"/>- member: Member<br align="left"/>- loanDate, dueDate: LocalDate<br align="left"/>- returnDate: LocalDate<br align="left"/></td></tr><hr/>
+    <tr><td align="left">+ isOverdue(today): boolean<br align="left"/>+ getOverdueDays(today): long<br align="left"/>+ markReturned(date)<br align="left"/></td></tr></table>>];
+
+  DefaultLateFeePolicy [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="white" color="#3A4A5C">
+    <tr><td><b>DefaultLateFeePolicy</b></td></tr><hr/>
+    <tr><td align="left">+ calculateFee(): 100원 × 일<br align="left"/></td></tr></table>>];
+  PremiumLateFeePolicy [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="white" color="#3A4A5C">
+    <tr><td><b>PremiumLateFeePolicy</b></td></tr><hr/>
+    <tr><td align="left">+ calculateFee(): 50원 × 일, 최대 2,000원<br align="left"/></td></tr></table>>];
+
+  LateFeePolicyFactory [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="white" color="#3A4A5C">
+    <tr><td><b>LateFeePolicyFactory</b></td></tr><hr/>
+    <tr><td align="left">- policies: Map&lt;MemberGrade, LateFeePolicy&gt;<br align="left"/></td></tr><hr/>
+    <tr><td align="left">+ register(grade, policy)<br align="left"/>+ getPolicy(grade): LateFeePolicy<br align="left"/></td></tr></table>>];
+
+  BookService [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="#EEF7EE" color="#2F7A3E">
+    <tr><td><b>BookService</b></td></tr><hr/>
+    <tr><td align="left">- bookRepository: Repository&lt;Book, Long&gt;<br align="left"/></td></tr><hr/>
+    <tr><td align="left">+ register(...): Book<br align="left"/>+ delete(bookId)<br align="left"/>+ search(keyword): List&lt;Book&gt;<br align="left"/>+ searchByTitle / Author / Isbn / Category<br align="left"/></td></tr></table>>];
+
+  MemberService [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="#EEF7EE" color="#2F7A3E">
+    <tr><td><b>MemberService</b></td></tr><hr/>
+    <tr><td align="left">- memberRepository: Repository&lt;Member, Long&gt;<br align="left"/>- loanRepository: LoanQueryRepository<br align="left"/></td></tr><hr/>
+    <tr><td align="left">+ register(name, phone, grade): Member<br align="left"/>+ delete(memberId)<br align="left"/>+ findById(memberId): Member<br align="left"/></td></tr></table>>];
+
+  LoanService [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="#EEF7EE" color="#2F7A3E">
+    <tr><td><b>LoanService</b></td></tr><hr/>
+    <tr><td align="left">- bookRepository: Repository&lt;Book, Long&gt;<br align="left"/>- memberRepository: Repository&lt;Member, Long&gt;<br align="left"/>- loanRepository: LoanQueryRepository<br align="left"/>- policyFactory: LateFeePolicyFactory<br align="left"/></td></tr><hr/>
+    <tr><td align="left">+ borrow(bookId, memberId, loanDate): Loan<br align="left"/>+ returnBook(bookId, returnDate): ReturnResult<br align="left"/>+ getOverdueLoans(today): List&lt;Loan&gt;<br align="left"/></td></tr></table>>];
+
+  ReturnResult [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="white" color="#3A4A5C">
+    <tr><td><i>«record»</i><br/><b>ReturnResult</b></td></tr><hr/>
+    <tr><td align="left">loan, overdueDays, lateFee<br align="left"/></td></tr></table>>];
+
+  InMemoryRepository [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="white" color="#3A4A5C">
+    <tr><td><b>InMemoryRepository&lt;T, ID&gt;</b></td></tr><hr/>
+    <tr><td align="left">- store: Map&lt;ID, T&gt;<br align="left"/>- idExtractor: Function&lt;T, ID&gt;<br align="left"/></td></tr></table>>];
+
+  LoanRepository [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="white" color="#3A4A5C">
+    <tr><td><b>LoanRepository</b></td></tr></table>>];
+  BookMemberRepo [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="white" color="#3A4A5C">
+    <tr><td><b>BookRepository</b><br/><b>MemberRepository</b></td></tr></table>>];
+
+
+  MemberGrade [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="#FFF6E5" color="#B7791F">
+    <tr><td><i>«enum»</i><br/><b>MemberGrade</b></td></tr><hr/>
+    <tr><td align="left">REGULAR(RegularMember::new)<br align="left"/>PREMIUM(PremiumMember::new)<br align="left"/>- creator: MemberCreator<br align="left"/></td></tr><hr/>
+    <tr><td align="left">+ create(id, name, phone): Member<br align="left"/></td></tr></table>>];
+
+  // ---------- 상속(실선 + 빈 삼각형) ----------
+  edge [arrowhead=empty, style=solid];
+  RegularMember -> Member; PremiumMember -> Member;
+  LoanRepository -> InMemoryRepository; BookMemberRepo -> InMemoryRepository;
+  LoanQueryRepository -> Repository;
+
+  // ---------- 실체화(점선 + 빈 삼각형) ----------
+  edge [arrowhead=empty, style=dashed];
+  Book -> Loanable;
+  DefaultLateFeePolicy -> LateFeePolicy; PremiumLateFeePolicy -> LateFeePolicy;
+  BookService -> Searchable;
+  InMemoryRepository -> Repository;
+  LoanRepository -> LoanQueryRepository;
+
+  // ---------- 연관(실선 화살표) ----------
+  edge [arrowhead=vee, style=solid];
+  Loan -> Book [label=" 1"]; Loan -> Member [label=" 1"];
+  LoanService -> LoanQueryRepository; LoanService -> LateFeePolicyFactory;
+
+  // ---------- 합성(채운 마름모) ----------
+  edge [arrowhead=none, arrowtail=diamond, dir=back, style=solid];
+  LateFeePolicyFactory -> LateFeePolicy [label=" 1..*"];
+
+  // ---------- 의존(점선 화살표) ----------
+  edge [arrowhead=vee, arrowtail=none, dir=forward, style=dashed];
+  LoanService -> ReturnResult [label=" 생성"];
+  MemberGrade -> RegularMember [label=" 생성"]; MemberGrade -> PremiumMember [label=" 생성"];
+  MemberService -> MemberGrade [label=" create()"]; MemberService -> LoanQueryRepository [style=solid, constraint=false]; LoanService -> Loan [label=" 생성"];
+
+  {rank=same; Loanable; Member; LateFeePolicy; Repository; Searchable;}
+  {rank=same; Book; RegularMember; PremiumMember; DefaultLateFeePolicy; PremiumLateFeePolicy; LoanQueryRepository; InMemoryRepository; BookService;}
+  {rank=same; Loan; MemberGrade; LateFeePolicyFactory; LoanRepository; BookMemberRepo; MemberService;}
+  {rank=same; LoanService; ReturnResult;}
+}
