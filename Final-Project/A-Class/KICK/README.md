@@ -14,9 +14,9 @@
 |---|---|
 | 기기 목록 | 등록된 기기를 번호순으로 출력 (대여 상태, 전기 기기는 배터리) |
 | 회원 목록·등록 | 회원번호와 이름으로 등록, 번호 중복·빈 값 불가 |
-| 기기 등록 | 일반자전거 / 전기자전거 / 전동킥보드 선택 등록 (`VehicleFactory`가 생성) |
+| 기기 등록 | 일반자전거 / 전기자전거 / 전동킥보드 선택 등록 (서비스가 `VehicleFactory`로 생성해 보관) |
 | 대여 | 회원 1명당 1대. 전기 기기는 배터리 20% 이상만 가능 |
-| 반납·요금 계산 | 이용 시간(분)을 입력하면 기기별 요금표로 계산, 전기 기기는 배터리 감소 |
+| 반납·요금 계산 | 이용 시간(1–1440분)을 입력하면 기기별 요금표로 계산, 전기 기기는 배터리 감소 |
 | 이용 내역 | 반납 기록과 매출 합계 출력 |
 | 전체 충전 | 대여 중이 아닌 전기 기기를 100%로 충전 |
 
@@ -32,7 +32,7 @@
 
 | 이름 | 담당 범위 (커밋하고 발표 때 설명하는 코드) | 커밋 |
 |---|---|---|
-| 정재부 (팀장) | 기기 상속 구조(`Vehicle`, `ElectricVehicle`, `Chargeable`, 기기 3종), `Member`와 입력 검증, 클래스 다이어그램·README 제출 | 1차 버전, 02–06단계, 문서 |
+| 정재부 (팀장) | 기기 상속 구조(`Vehicle`, `ElectricVehicle`, `Chargeable`, 기기 3종), `Member`와 입력 검증, 클래스 다이어그램·README 제출 | 1차 버전, 02–06단계, 15단계(코드 리뷰 반영), 문서 |
 | 오찬영 | 사용자 정의 예외, `RentalService`, `Rental`, `ConsoleUI`, `VehicleFactory`, 실행 스크립트 | 01단계, 07–13단계 |
 
 ## 3. 개발 환경
@@ -64,9 +64,11 @@ KICK/
       │  ├─ Kickboard.java           전동킥보드
       │  ├─ VehicleFactory.java      기기 종류 번호로 기기 객체 생성
       │  ├─ Member.java              회원 (현재 대여 기기, 대여 순서 검사)
-      │  └─ Rental.java              이용 기록 1건 (불변)
+      │  ├─ Rental.java              이용 기록 1건 (불변)
+      │  ├─ VehicleInfo.java         기기의 읽기 전용 정보 (조회 결과로 화면에 넘김)
+      │  └─ MemberInfo.java          회원의 읽기 전용 정보 (조회 결과로 화면에 넘김)
       ├─ service/
-      │  └─ RentalService.java       회원·기기 보관, 대여·반납·충전, 매출 합계
+      │  └─ RentalService.java       회원·기기 생성·보관, 대여·반납·충전, 매출 합계 (원본 객체는 밖으로 내보내지 않음)
       ├─ exception/
       │  ├─ RentalException.java             업무 오류의 부모 예외
       │  ├─ NotFoundException.java           없는 회원·기기
@@ -114,7 +116,7 @@ java -Dfile.encoding=UTF-8 -cp out rental.Main
 
 | 원리 | 적용 클래스 | 적용 이유 |
 |---|---|---|
-| 은닉성 | `Vehicle.rented`, `ElectricVehicle.battery`, `Member.current` (모두 private) | 대여 상태와 배터리를 밖에서 직접 바꾸면 요금 없이 반납되거나 배터리 검사를 건너뛸 수 있다. `rent()`, `giveBack()`, `charge()`, `startRental()`, `endRental()`처럼 검사를 거치는 메소드로만 바뀌게 했다. `Member`는 기기 대여 처리를 건너뛴 호출도 거부한다. |
+| 은닉성 | `Vehicle.rented`, `ElectricVehicle.battery`, `Member.current` (모두 private) | 대여 상태와 배터리를 밖에서 직접 바꾸면 요금 없이 반납되거나 배터리 검사를 건너뛸 수 있다. `rent()`, `giveBack()`, `charge()`, `startRental()`, `endRental()`처럼 검사를 거치는 메소드로만 바뀌게 했다. `Member`는 기기 대여 처리를 건너뛴 호출도 거부한다. 또 `RentalService`는 원본 `Member`·`Vehicle`을 밖으로 내보내지 않는다. 조회·등록·대여 결과는 값만 복사한 읽기 전용 `VehicleInfo`·`MemberInfo`로 돌려주고, `findMember()`·`findVehicle()`은 private이다. 그래서 화면이 서비스 규칙을 건너뛰고 상태를 바꾸는 코드는 컴파일 단계에서 막힌다. |
 | 상속성 | `Vehicle` → `Bicycle`, `ElectricVehicle` → `ElectricBicycle`, `Kickboard` / `RentalException` → 예외 3종 | 기기 번호와 대여 상태는 모든 기기에 공통이라 `Vehicle`에 한 번만 둔다. 배터리 코드는 전기자전거와 킥보드가 똑같이 써서 `ElectricVehicle`에 모아 중복을 없앴다. |
 | 다형성 | `RentalService`의 `Map<String, Vehicle>`, `vehicle.rent()`, `vehicle.calculateFee(minutes)`, `Chargeable` 타입 충전 | 서비스는 기기 종류를 if문으로 나누지 않는다. 부모 타입 `Vehicle`로 호출하면 실제 객체의 메소드가 실행된다(동적 바인딩). 전기 기기는 `rent()` 때 오버라이딩된 `checkRentable()`로 배터리 검사까지 수행된다. |
 | 추상성 | 추상 클래스 `Vehicle`, `ElectricVehicle` / 추상 메소드 `calculateFee()`, `typeName()`, `usagePerMinute()` / 인터페이스 `Chargeable` | "모든 기기는 요금을 계산할 수 있다"는 규약만 부모에 정하고 계산식은 자식에게 맡겼다. 충전은 배터리가 있는 기기에만 해당해서 인터페이스로 분리했다. |
@@ -123,16 +125,16 @@ java -Dfile.encoding=UTF-8 -cp out rental.Main
 
 - **생성자**: `super(id)`, `super(id, battery)`로 부모 생성자를 호출한다. 생성자에서 빈 번호·이름, 0–100 밖의 배터리를 거부한다.
 - **오버라이딩**: 추상 메소드 구현, `ElectricVehicle`의 `checkRentable()`·`giveBack()`(부모 동작 + 배터리 처리), `toString()`·`equals()`·`hashCode()`.
-- **컬렉션**: `LinkedHashMap<String, Member>`, `LinkedHashMap<String, Vehicle>`, `ArrayList<Rental>`.
-- **패키지**: `model`(상태·규칙·객체 생성), `service`(흐름), `exception`(오류), `ui`(입출력).
+- **컬렉션**: `LinkedHashMap<String, Member>`, `LinkedHashMap<String, Vehicle>`, `ArrayList<Rental>`. 조회 목록은 새 리스트에 읽기 전용 정보를 담아 주고, 이용 내역은 `Collections.unmodifiableList`로 감싼다(`Rental`은 불변).
+- **패키지**: `model`(상태·규칙·객체 생성·읽기 전용 정보), `service`(흐름·객체 보관), `exception`(오류), `ui`(입출력).
 
 SOLID 관점
 
-- **SRP**: 기기는 요금·상태, 서비스는 대여 흐름, 팩토리는 객체 생성, UI는 입출력만 담당한다.
+- **SRP**: 기기는 요금·상태, 서비스는 대여 흐름과 객체 보관, 팩토리는 객체 생성, UI는 입출력만 담당한다. UI는 서비스가 준 읽기 전용 정보를 출력만 한다.
 - **OCP**: 새 기기(예: 전동 스쿠터)는 `ElectricVehicle`을 상속한 클래스 1개와 `VehicleFactory`의 생성 코드만 추가한다. `RentalService`와 `ConsoleUI`는 수정하지 않는다.
 - **LSP**: 어떤 기기를 `Vehicle` 자리에 넣어도 `rent()`, `giveBack()`, `calculateFee()`가 약속대로 동작한다. 배터리 부족 예외도 `RentalException`의 자식이라 호출하는 쪽은 같은 방식으로 처리한다.
 - **ISP**: 충전 기능을 `Vehicle`에 두면 일반자전거도 `charge()`를 가져야 해서, 충전 가능한 기기만 `Chargeable`을 구현하게 했다.
-- **DIP**: `RentalService`는 `Vehicle`, `Chargeable` 같은 추상 타입에만 의존한다. `ConsoleUI`도 `VehicleFactory` 도입 후 구체 기기 클래스를 import하지 않는다. `ConsoleUI`가 `RentalService` 구체 클래스에 의존하는 점은 남아 있다(서비스 인터페이스를 두면 개선 가능).
+- **DIP**: `RentalService`는 `Vehicle`, `Chargeable` 같은 추상 타입에만 의존한다. `ConsoleUI`는 구체 기기 클래스는 물론 `Vehicle`·`Member`도 import하지 않고, 읽기 전용 정보만 다룬다. `ConsoleUI`가 `RentalService` 구체 클래스에 의존하는 점은 남아 있다(서비스 인터페이스를 두면 개선 가능).
 
 ## 7. 생성형 AI 활용 내역
 
@@ -142,7 +144,7 @@ SOLID 관점
 | 구분 | 활용 내용 |
 |---|---|
 | 설계 | 주제 후보 제안, 패키지·클래스 구조 초안, 클래스 다이어그램 |
-| 코드 생성 | 1차 버전과 단계별 개선 코드 (01–13단계) |
+| 코드 생성 | 1차 버전과 단계별 개선 코드 (01–13단계), 코드 리뷰 반영 (15단계) |
 | 오류 수정·테스트 | 시나리오 입력으로 실행 결과 확인, 예외 메시지 정리 |
 | 문서 | README, 클래스 다이어그램, 발표 자료 |
 
@@ -161,12 +163,14 @@ AI에 요청한 내용을 시기순으로 요지만 정리했다. 결과물을 �
 | 14주차 | README의 AI 활용 내역에서 팀이 직접 한 일로 적힌 부분이 실제와 맞는지 확인하고 사실대로 수정 | README·발표자료의 AI 활용 서술 수정 | 문서가 실제와 다른 점을 팀이 발견해 수정 요청 |
 | 14주차 | 질의응답에 대비해 시스템 전체 구조와 실행 흐름을 설명할 수 있는 자료와 예상 질문 정리 | 호출 순서 추적, 예상 질문 40개를 담은 발표 대비 노트 | 발표·질의응답 연습 |
 | 14주차 | 최종 제출 수정 공지와 제출물을 항목별로 대조해 빠진 부분 보완 | 발표자료 위치·이름, 테스트 표(예상/실제), 다이어그램 보완 | 공지와 제출물 일치 여부 확인 |
+| 14주차 | 코드 리뷰에서 "`ConsoleUI`가 `RentalService`를 받아 상태를 바꿀 수 있는 구조가 위험하다"는 지적을 받고, 실제 위험(서비스가 원본 `Member`·`Vehicle`을 돌려줌)을 오류 없이 고치도록 요청 | 읽기 전용 `VehicleInfo`·`MemberInfo`, `findMember`·`findVehicle` private, 이용 시간 상한, 입력 종료 처리 (15단계) | 리뷰 결과를 검토해 반영을 결정하고 커밋 |
 
 **AI가 생성한 코드 중 팀이 검토·수정한 부분**
 
 - 코드 작성과 단계별 개선(06단계 입력 검증, 10단계 숫자 입력 오류 수정, 12단계 `VehicleFactory` 분리 등)은 AI가 제안하고 생성했다.
 - 팀은 단계별 결과물을 받아 내용을 확인한 뒤 담당 단계를 나눠 커밋했고, 각 단계에서 무엇이 왜 바뀌었는지 이해하는 데 집중했다. 팀이 코드를 직접 고친 부분은 없다.
 - 문서는 팀이 검토해서 고쳤다. README 초안에 팀이 직접 검토·설계한 것처럼 적힌 부분을 발견해 사실대로 수정했고, 교수님 안내에 따라 학번을 뺐다.
+- 코드 리뷰에서 서비스가 원본 객체를 돌려주는 문제가 지적되어 팀이 반영을 결정했다(15단계). 수정 코드는 AI가 작성했고, 화면 쪽에서 원본을 조작하는 코드가 컴파일 단계에서 막히는지와 기존 테스트 결과가 그대로인지 확인했다.
 
 **팀이 직접 결정한 객체지향 설계**
 
@@ -175,7 +179,7 @@ AI에 요청한 내용을 시기순으로 요지만 정리했다. 결과물을 �
 
 ## 8. 기능 테스트 결과
 
-기본 데이터 상태에서 1번부터 순서대로 실행한 결과이다. 예상 결과는 요금표와 규칙으로 미리 정한 값이고, 실제 실행 결과는 프로그램 출력 그대로이다. 테스트 시나리오 작성과 실행은 AI가 했다. (JDK 21, 최종 코드로 2026-11-30 재실행, 26건 모두 예상과 일치)
+기본 데이터 상태에서 1번부터 순서대로 실행한 결과이다. 예상 결과는 요금표와 규칙으로 미리 정한 값이고, 실제 실행 결과는 프로그램 출력 그대로이다. 테스트 시나리오 작성과 실행은 AI가 했다. (JDK 21, 15단계 최종 코드로 2026-12-02 재실행, 32건 모두 예상과 일치. 1–26번 출력은 15단계 수정 전과 한 글자도 다르지 않음)
 
 | 번호 | 테스트 | 입력 | 예상 결과 | 실제 실행 결과 | 판정 |
 |---|---|---|---|---|---|
@@ -205,6 +209,12 @@ AI에 요청한 내용을 시기순으로 요지만 정리했다. 결과물을 �
 | 24 | 잘못된 기기 종류 | 8, 9 | 종류 재선택 안내 | `기기 종류를 다시 선택하세요.` | 정상 |
 | 25 | 팩토리로 전기자전거 등록 | 8, 2, E-02, 50 | 팩토리가 ElectricBicycle 생성 | `기기 등록 완료: [전기자전거] E-02 (대여 가능) 배터리 50%` | 정상 |
 | 26 | 잘못된 메뉴 | 9 | 메뉴 재입력 안내 | `메뉴 번호를 다시 입력하세요.` | 정상 |
+| 27 | 회원 목록 | 2 | 3명이 등록 순서대로 | `--- 회원 목록 (3명) ---` M1 정재부, M2 오찬영, M3 홍길동 | 정상 |
+| 28 | 대여 중 회원 표시 | 3, M1, K-01 → 2 | M1 옆에 빌린 기기 표시 | `M1 정재부 (대여 중: K-01)` | 정상 |
+| 29 | 이용 시간 상한 초과 | 4, M1, 1441 | 1440분 초과 거부 | `[오류] 이용 시간은 최대 1440분입니다.` | 정상 |
+| 30 | 상한 경계값 | 4, M1, 1440 | 1,200+180×1,440 = 260,400원, 배터리 0% (음수 아님) | `1440분 \| 260400원`, 배터리 100% → 0% | 정상 |
+| 31 | 입력 종료 | 메뉴 입력 도중 입력이 끝남 (Ctrl+Z) | 오류 없이 종료 | `입력이 끝나 프로그램을 종료합니다.` | 정상 |
+| 32 | 화면에서 원본 조작 시도 (컴파일 확인) | `service.findVehicle("K-01").rent()`, `service.getVehicles().get(0).rent()`, `service.getMembers().get(0).endRental()` | 셋 다 컴파일 거부 | `findVehicle(String) has private access`, `cannot find symbol` ×2 | 정상 |
 
 **개발 중 수정한 오류**
 
@@ -213,6 +223,8 @@ AI에 요청한 내용을 시기순으로 요지만 정리했다. 결과물을 �
 | 이용 시간에 글자를 넣으면 프로그램이 종료됨 | `Integer.parseInt()`의 `NumberFormatException`을 처리하지 않음 | `ConsoleUI.readInt()`에서 숫자가 입력될 때까지 다시 입력받음 (10단계) |
 | 반납해도 킥보드 배터리가 줄지 않음 | 반납 시 배터리 처리 코드가 없음 | `ElectricVehicle.giveBack()`에서 `usagePerMinute() × 분`만큼 차감 (03단계) |
 | 배터리 150, 빈 번호·이름으로 등록 가능 | 생성자에서 값을 검사하지 않음 | `ElectricVehicle`, `Vehicle`, `Member` 생성자에서 검사 후 예외 (03, 06단계) |
+| 이용 시간에 20억 분을 넣으면 요금 −777,251,664원, 배터리 294,967,356%가 됨 | `int` 곱셈이 범위를 넘쳐(오버플로) 부호가 바뀜 | `RentalService.MAX_MINUTES`(1440분)를 넘으면 예외로 거부 (15단계) |
+| 입력 도중 입력이 끝나면(Ctrl+Z) `NoSuchElementException`으로 비정상 종료 | `Scanner.nextLine()`을 입력이 있는지 확인하지 않고 호출 | `readLine()`에서 `hasNextLine()`으로 확인하고 안내 후 종료 (15단계) |
 
 ## 9. 객체지향 설계 개선 내용
 
@@ -227,3 +239,4 @@ AI에 요청한 내용을 시기순으로 요지만 정리했다. 결과물을 �
 | `Member.setCurrent()`로 아무 때나 기기 변경 | 대여·반납 순서가 어긋나도 막을 수 없음 | `startRental()` / `endRental()`로 바꾸고 순서 검사 | 은닉성 | 05, 06 |
 | 이용 기록이 남지 않음 | 매출을 알 수 없음 | `Rental` 클래스와 이용 내역·매출 합계 | 책임 분리 | 08 |
 | (11주차 SOLID 검토) `ConsoleUI.registerVehicle()`이 if-else로 `new Bicycle()` 등을 직접 호출 | 기기를 추가할 때마다 UI를 수정해야 하고, 입출력 클래스가 구체 기기 3개에 결합됨 | `VehicleFactory.create(종류, 번호, 배터리)`가 생성을 전담하고 `Vehicle` 타입으로 반환 | OCP, DIP, SRP | 12 |
+| (코드 리뷰) `RentalService`의 `findMember()`·`findVehicle()`·`getMembers()`·`getVehicles()`가 원본 객체를 돌려줌 | 리스트만 복사해서 안의 `Member`·`Vehicle`은 원본 그대로(얕은 보호). 화면에서 `rent()`, `endRental()`을 불러 요금 계산·이용 기록 없이 상태를 바꿀 수 있었음 | 조회·등록·대여 결과는 값만 복사한 읽기 전용 `VehicleInfo`·`MemberInfo`로 반환, `findMember`·`findVehicle`은 private, 회원·기기 생성도 서비스 안에서. 잘못된 사용은 컴파일 단계에서 막힘 | 은닉성, SRP | 15 |
