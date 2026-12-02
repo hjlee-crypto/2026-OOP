@@ -133,7 +133,7 @@
 | `domain.cart` | `Cart`, `CartItem` | 담기·수량 변경·삭제, 상품 금액·배송비·최종 금액 계산, 결제 전 검증과 결제 후 재고 차감 |
 | `domain.customer` | `Customer`, `MembershipGrade`, `CustomerRepository` | 고객 포인트·누적 구매액 관리, 구매액에 따른 등급과 적립률 |
 | `domain.payment` | `PaymentMethod` 외 4종 | 결제 수단 인터페이스와 카드·계좌·상품권·포인트 구현 |
-| | `PaymentService`, `PaymentReceipt` | 결제(적립·실적 반영)와 전체 환불(적립·실적 회수), 결제 영수증 |
+| | `PaymentService`, `PaymentReceipt` | 결제(적립·실적 반영)와 결제 영수증 |
 | `domain.product` | `Product` | 모든 상품의 추상 부모. 값 검사, 표시가격 자동 계산, 재고 증감, 상품 번호 자동 부여 |
 | | `ProductCategory` | 분류 enum(의류·식품·전자제품). 분류 이름·배송비·입력칸 이름을 가지며, 상수마다 `create()`로 알맞은 상품 생성 |
 | | `ProductRepository` | 상품 목록 저장소. 등록(`register`), 조회(`getById`, `findByCategory`, `findSellableByCategory`, `findByKeyword`), 삭제 |
@@ -186,7 +186,7 @@ java -cp out check.CartCheck
 | `ElectronicsCheck` | 보증기간 검사(0개월 허용, 음수 차단), 무료 배송 | 통과 (예외 3건 정상 차단) |
 | `RepositoryCheck` | `category.create()`, 조회·추가·삭제, 목록 보호 | 통과 (예외 7건 정상 차단) |
 | `CustomerCheck` | 고객 등록·검색, 중복 ID·잘못된 포인트 거부 | 6 / 6 PASS |
-| `PaymentCheck` | 결제 수단 4종, 등급 승급·강등, 적립, 잔액 부족, 환불, 중복 환불 거부, 오버플로 예방 | 24 / 24 PASS |
+| `PaymentCheck` | 결제 수단 4종, 등급 승급·강등, 적립, 잔액 부족, 오버플로 예방 | 24 / 24 PASS |
 | `CartCheck` | 담기·중복 합산, 재고 초과 차단, 결제 후 재고 차감·장바구니 비움 | 통과 |
 
 **실행 예 (CartCheck 일부)**
@@ -229,7 +229,7 @@ java -cp out check.CartCheck
 | `Customer`, `CustomerRepository` | 3 | 고객 정보 관리, 포인트 적립·사용, 중복 등록 방지 및 예외 처리 코드 구현 | 고객 정보를 별도 객체로 관리하고, 고객 등록·검색을 저장소 클래스로 분리하도록 설계 |
 | `MembershipGrade` | 3 | `enum`을 활용한 등급별 적립률 및 자동 승급 로직 구현 | `NORMAL`·`VIP`·`VVIP` 등급과 누적 구매 금액에 따른 승급 기준 설정 |
 | `PaymentMethod`, `CardPayment`, `BankTransferPayment`, `PointPayment`, `GiftCardPayment` | 3 | 인터페이스 기반 결제 수단 구현, 잔액·한도 검증 및 결제 실패 처리 | 네 가지 결제 수단을 공통 인터페이스로 관리하도록 설계하고 결제 방식별 필요한 기능 정의 |
-| `PaymentService`, `PaymentReceipt` | 3 | 결제 처리 순서, 포인트 적립, 구매 실적 갱신, 결제 결과 기록 구현 | 결제 처리를 별도 클래스로 분리하고, 프로젝트 범위에서 제외한 환불 기능 삭제 |
+| `PaymentService`, `PaymentReceipt` | 3 | 결제 처리 순서, 포인트 적립, 구매 실적 갱신, 결제 결과 기록 구현 | 결제 처리를 별도 클래스로 분리하고, 최초 기획에 존재했던 환불 기능은 최종 결과물에서 제외, 삭제함 |
 | `CustomerCheck`, `PaymentCheck` | 4 | 고객 등록·포인트 관리·결제 실패 등 정상 및 예외 상황 테스트 코드 작성 | 환불 관련 테스트 제거, 고객 테스트 6개·결제 테스트 22개 통과 확인 |
 
 **AI가 만든 코드에서 직접 찾아 고친 문제**
