@@ -1,16 +1,17 @@
 package rental.ui;
 
 import rental.exception.RentalException;
-import rental.model.Member;
+import rental.model.MemberInfo;
 import rental.model.Rental;
-import rental.model.Vehicle;
 import rental.model.VehicleFactory;
+import rental.model.VehicleInfo;
 import rental.service.RentalService;
 
 import java.util.List;
 import java.util.Scanner;
 
 // 콘솔 입력과 출력만 담당한다. 업무 규칙은 RentalService와 model이 처리한다.
+// 화면은 원본 Member·Vehicle을 받지 않는다. 서비스가 주는 읽기 전용 정보만 출력한다.
 public class ConsoleUI {
     private final RentalService service;
     private final Scanner scanner = new Scanner(System.in);
@@ -59,17 +60,17 @@ public class ConsoleUI {
     }
 
     private void showVehicles() {
-        List<Vehicle> vehicles = service.getVehicles();
+        List<VehicleInfo> vehicles = service.getVehicles();
         System.out.println("--- 기기 목록 (" + vehicles.size() + "대) ---");
-        for (Vehicle vehicle : vehicles) {
-            System.out.println(vehicle);    // 기기마다 오버라이딩한 toString()이 호출된다
+        for (VehicleInfo vehicle : vehicles) {
+            System.out.println(vehicle);    // 글은 기기마다 오버라이딩한 toString()이 만든 것
         }
     }
 
     private void showMembers() {
-        List<Member> members = service.getMembers();
+        List<MemberInfo> members = service.getMembers();
         System.out.println("--- 회원 목록 (" + members.size() + "명) ---");
-        for (Member member : members) {
+        for (MemberInfo member : members) {
             System.out.println(member);
         }
     }
@@ -77,9 +78,8 @@ public class ConsoleUI {
     private void rent() {
         String memberId = readLine("회원번호> ");
         String vehicleId = readLine("기기번호> ");
-        service.rent(memberId, vehicleId);
-        Vehicle vehicle = service.findVehicle(vehicleId);
-        System.out.println("대여 완료: " + vehicle.typeName() + " " + vehicle.getId());
+        VehicleInfo vehicle = service.rent(memberId, vehicleId);   // 대여 결과를 정보로 받는다
+        System.out.println("대여 완료: " + vehicle.getTypeName() + " " + vehicle.getId());
     }
 
     private void giveBack() {
@@ -106,8 +106,8 @@ public class ConsoleUI {
     private void registerMember() {
         String id = readLine("새 회원번호> ");
         String name = readLine("이름> ");
-        service.registerMember(new Member(id, name));
-        System.out.println("회원 등록 완료: " + id + " " + name);
+        MemberInfo member = service.registerMember(id, name);
+        System.out.println("회원 등록 완료: " + member.getId() + " " + member.getName());
     }
 
     private void registerVehicle() {
@@ -122,14 +122,18 @@ public class ConsoleUI {
         if (VehicleFactory.needsBattery(type)) {
             battery = readInt("배터리(0~100)> ");
         }
-        Vehicle vehicle = VehicleFactory.create(type, id, battery);   // 어떤 클래스로 만들지는 팩토리가 정한다
-        service.registerVehicle(vehicle);
+        VehicleInfo vehicle = service.registerVehicle(type, id, battery);   // 객체 생성과 보관은 서비스가 한다
         System.out.println("기기 등록 완료: " + vehicle);
     }
 
     // ---------- 입력 도우미 ----------
     private String readLine(String prompt) {
         System.out.print(prompt);
+        if (!scanner.hasNextLine()) {   // 입력이 끝나면(Ctrl+Z 등) 오류 없이 종료한다
+            System.out.println();
+            System.out.println("입력이 끝나 프로그램을 종료합니다.");
+            System.exit(0);
+        }
         return scanner.nextLine().trim();
     }
 
