@@ -1,0 +1,92 @@
+# 도서관 도서 대출·반납 관리 시스템 (Library Management System)
+
+OOP 4대 원리와 SOLID 설계 원칙을 적용하여 구현한 콘솔 기반 도서관 대출·반납 관리 시스템입니다.
+
+## 1. 프로젝트 개요
+
+- 프로젝트명: 도서관 도서 대출·반납 관리 시스템 (Library Management System)
+- 개발 목적: 절차적 데이터 처리에서 벗어나 객체 간 책임 분리와 협력 중심의 객체지향 설계를 구현하고, 회원 등급이나 연체료 정책 확장 시 기존 서비스 코드 수정이 필요 없는 구조(OCP, DIP) 설계
+- 주요 기능
+  - 도서 관리: 등록, 삭제(대출 중 삭제 차단), 전체 조회, 조건별 검색(제목·저자·ISBN·카테고리·통합)
+  - 회원 관리: 일반/프리미엄 등급별 등록, 삭제(대출 중 삭제 차단), 전체 조회
+  - 대출·반납 및 연체료: 등급별 한도·기간 차등 적용, 연체자 추가 대출 차단, 반납 시 연체일 및 등급별 연체료(일반 일 100원 / 프리미엄 일 50원, 상한 2,000원) 자동 계산
+  - 조회 및 검증: 회원별 대출 현황, 연체 목록, 전체 대출 기록 조회 및 순수 Java 자체 테스트(28개) 검증
+
+## 2. 팀 구성 및 역할 분담
+
+| 이름 | 담당 역할 및 참여 내역 |
+| :--- | :--- |
+| 이한울 | 팀장, 전체 아키텍처 설계 및 도메인·서비스·테스트 코드 구현 총괄 |
+| 최소이 | 저장소 관리, 코드 통합 및 README.md 문서화 |
+| 이윤서 | 최종 발표, 프로젝트 관리 및 시연·코드 검증 |
+| 김채원 | UML 다이어그램 시각화 및 최종 발표 자료 제작 |
+
+## 3. 개발 환경
+
+- 언어 및 환경: Java (JDK 17 이상), IntelliJ IDEA
+- 외부 라이브러리: 없음 (Java 표준 API 및 자체 구현 테스트 도구 사용)
+
+## 4. 프로젝트 폴더 구조 및 주요 클래스
+
+```text
+├── README.md
+├── 도서관_대출반납_관리시스템_발표자료.pdf
+├── docs/
+│   ├── uml-class-diagram.png          # UML 클래스 다이어그램 이미지
+│   └── uml-class-diagram.dot          # Graphviz UML 원본 파일
+└── src/com/library/
+    ├── Main.java                      # 진입점 및 객체 의존성 조립
+    ├── config/DataInitializer.java    # 시연용 초기 데이터(도서 8권, 회원 3명, 대출 2건) 생성
+    ├── domain/                        # Book, Loan, Loanable, Member(추상), RegularMember, PremiumMember, MemberGrade, BookStatus, Category
+    ├── exception/                     # LibraryException 및 하위 커스텀 예외 7종
+    ├── policy/                        # LateFeePolicy, DefaultLateFeePolicy, PremiumLateFeePolicy, LateFeePolicyFactory
+    ├── repository/                    # Repository<T, ID>, InMemoryRepository, LoanQueryRepository, Book/Member/LoanRepository
+    ├── service/                       # Searchable<T>, BookService, MemberService, LoanService, ReturnResult(record)
+    ├── ui/                            # ConsoleUI, InputHandler, OutputFormatter
+    └── test/                          # Assert, TestRunner, BookServiceTest, MemberServiceTest, LoanServiceTest, LateFeeTest
+```
+
+## 5. 객체지향 설계 구조
+
+### 1) OOP 4대 원리 적용
+
+| 원리 | 적용 대상 | 적용 방식 |
+| :--- | :--- | :--- |
+| 은닉성 | Book, Member, Loan, InMemoryRepository | 모든 필드 private 및 불변 필드 final 선언, setter 배제 후 상태 전이 메서드(markBorrowed 등)로만 변경 허용 |
+| 상속성 | Member 하위 2종, InMemoryRepository 하위 3종, LibraryException 하위 7종 | 공통 속성과 검증 로직을 부모 클래스에 집중하고 등급·저장소·예외별 차이만 하위 클래스에서 확장 |
+| 다형성 | LateFeePolicy 구현체, Member 추상 메서드, MemberGrade.create() | 인터페이스 및 추상 타입 참조를 통해 등급별 대출 규칙과 연체료 계산을 분기문 없이 처리 |
+| 추상성 | Loanable, Searchable, Repository, LoanQueryRepository, LateFeePolicy | 핵심 행위 규약을 역할별 작은 인터페이스로 분리하여 구현체와 역할을 분리 |
+
+### 2) SOLID 기반 주요 설계 개선
+
+- OCP 개선 (MemberService -> MemberGrade): MemberService 내부의 등급별 switch 생성 분기를 제거하고, MemberGrade Enum이 생성자 참조(RegularMember::new, PremiumMember::new)로 직접 객체를 생성하도록 위임
+- DIP 강화 (MemberService): 범용 저장소 대신 대출 전용 조회 인터페이스 LoanQueryRepository를 주입받아 미반납 조회 로직 중복 제거
+- SRP 분리 (Loan & LateFeePolicy): Loan은 연체일수만 계산하고, 연체료 금액 산출은 LateFeePolicy 전략 구현체와 Factory로 분리
+
+## 6. 실행 방법
+
+- IntelliJ IDEA: src 폴더를 Sources Root로 지정한 뒤 메인 프로그램은 `com.library.Main`, 단위 테스트는 `com.library.test.TestRunner` 실행
+- CLI 실행
+  ```bash
+  javac -encoding UTF-8 -d out $(find src -name "*.java")
+  java -cp out com.library.Main
+  java -cp out com.library.test.TestRunner
+  ```
+
+## 7. 테스트 수행 결과
+
+`com.library.test.TestRunner` 실행 결과 4개 테스트 스위트, 총 28개 테스트 케이스 모두 통과했습니다.
+
+- BookServiceTest (8개 통과): 도서 등록·삭제, 제목/저자/카테고리/통합 검색, 미존재 조회 및 대출 중 삭제 예외 검증
+- MemberServiceTest (4개 통과): 등급별 하위 클래스 생성 일관성, 순차 ID 부여, 대출 중 회원 삭제 차단 검증
+- LoanServiceTest (9개 통과): 정상 대출·반납 상태 전이, 한도 초과·중복 대출·연체자 대출·중복 반납 예외 검증
+- LateFeeTest (7개 통과): 반납예정일 당일(0원)/익일(1일 연체) 경계값, 일반(일 100원)·프리미엄(일 50원, 상한 2,000원) 연체료 계산 검증
+
+## 8. 생성형 AI 활용 및 코드 검토·수정 내역
+
+- 활용 도구 및 수준: ChatGPT, Claude, Gemini / 4단계 (구조 설계, 초안 코드 생성, 디버깅 및 리팩터링 검증)
+- 주요 검토 및 수정 내역
+  1. 8개 패키지 43개 파일의 계층형 초안 코드 생성 후 도메인 규칙 및 예외 처리 흐름 검증
+  2. Assert.assertEquals 오버로딩 모호성 컴파일 오류를 단일 Object 시그니처로 정리하고, 생성자 this-escape 경고 및 패키지 경로 오류 수정
+  3. JUnit 없이 동작하는 자체 Assert와 TestRunner를 구축하여 28개 단위·경계값 테스트 작성 및 통과 확인
+  4. 코드 기반 UML 다이어그램 도출 후 11주차 SOLID 점검 기준에 따라 MemberGrade 생성 위임(OCP) 및 LoanQueryRepository 분리(DIP) 리팩터링 수행
