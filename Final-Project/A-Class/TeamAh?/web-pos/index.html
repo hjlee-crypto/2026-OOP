@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>편의점 POS</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand-mark">P</div>
+    <div class="brand-copy"><strong>편의점 POS</strong><small>JAVA POS CHECKOUT</small></div>
+    <div class="top-meta"><span class="live-dot"></span><span>영업 중</span><span class="divider"></span><span id="clock"></span></div>
+  </header>
+  <main class="app-shell">
+    <section class="catalog-area">
+      <div class="section-heading"><div><p class="eyebrow">PRODUCTS</p><h1>상품 선택</h1><p class="subheading" id="productIntro">Java에 등록된 상품 · 상품을 누르거나 바코드를 입력하세요.</p></div></div>
+      <div class="product-grid" id="products"></div>
+      <div class="scan-row"><div class="scan-icon">▦</div><div class="scan-copy"><strong>바코드 조회 / 담기</strong><small>상품 조회 또는 장바구니에 추가</small></div><input id="barcode" placeholder="예: 101" autocomplete="off"><button class="secondary-button" id="lookupBtn">상품 조회</button><button class="primary-button" id="scanBtn">상품 담기 <span>↗</span></button></div>
+    </section>
+    <aside class="checkout-panel">
+      <div class="cart-heading"><div><p class="eyebrow">CURRENT SALE</p><h2>장바구니 <span id="itemCount">0</span></h2></div><button class="text-button" id="clearBtn">전체 비우기</button></div>
+      <div class="cart-columns"><span>상품</span><span>수량</span><span>금액</span></div>
+      <div class="cart-list" id="cart"></div>
+      <div class="empty-state" id="empty"><div class="basket-icon">🛒</div><strong>담긴 상품이 없습니다</strong><span>상품을 선택하거나 바코드를 스캔하세요</span></div>
+      <button class="discount-toggle" id="discountBtn"><span><b>할인 정책</b><small id="discountPolicy">할인 없음</small></span><span id="discountStatus">적용하기</span></button>
+      <div class="totals"><div><span>상품 총금액</span><strong id="subtotal">0원</strong></div><div class="discount-line"><span>할인금액</span><strong id="discount">0원</strong></div></div>
+      <div class="grand-total"><div><span>최종 결제금액</span><small id="paymentHint">상품을 담아주세요</small></div><strong id="total">0<span>원</span></strong></div>
+      <div class="payment-actions"><button class="cash-button" id="cashBtn"><span class="pay-icon">₩</span><span>현금 결제<small>Cash</small></span></button><button class="card-button" id="cardBtn"><span class="pay-icon">▰</span><span>카드 결제<small>Card</small></span></button></div>
+      <div class="utility-actions"><button id="historyBtn">판매 내역 조회</button><button id="salesBtn">전체 매출 조회</button></div>
+      <p class="card-hint">테스트 카드: 1001 · 1002 · 1003</p>
+    </aside>
+  </main>
+  <div class="toast" id="toast" role="status"></div>
+  <dialog id="modal" class="modal"><form method="dialog" id="modalForm"><button class="modal-close" type="button" aria-label="닫기">×</button><div id="modalContent"></div></form></dialog>
+  <script src="/app.js"></script>
+</body>
+</html>
