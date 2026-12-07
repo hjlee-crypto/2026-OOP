@@ -1,0 +1,38 @@
+digraph Overview {
+  graph [rankdir=BT, splines=spline, nodesep=0.3, ranksep=0.6, pad=0.25, fontname="Noto Sans CJK KR", bgcolor="white"];
+  node [shape=plain, fontname="Noto Sans CJK KR", fontsize=13];
+  edge [color="#455A64", fontname="Noto Sans CJK KR", fontsize=11];
+  Activity [label=<<TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="6"><TR><TD BGCOLOR="#E3F2FD"><FONT POINT-SIZE="10">«interface»</FONT><BR/><B><I>Activity</I></B></TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT"><I>+ calculateCalories() : double</I><BR/><I>+ isIntake() : boolean</I><BR/><I>+ getDetails() : String</I></TD></TR></TABLE>>];
+  Workout [label=<<TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="6"><TR><TD BGCOLOR="#FFF3E0"><FONT POINT-SIZE="10">«abstract»</FONT><BR/><B><I>Workout</I></B></TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT">- name, durationMinutes, bodyWeightKg</TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT">+ isIntake() : false  (final)</TD></TR></TABLE>>];
+  Food [label=<<TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="6"><TR><TD BGCOLOR="#FFF3E0"><FONT POINT-SIZE="10">«abstract»</FONT><BR/><B><I>Food</I></B></TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT">- name, grams, nutrition : NutritionFacts</TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT">+ isIntake() : true  (final)<BR/># energyOf(p, f, c) : double</TD></TR></TABLE>>];
+  Cardio [label=<<TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="5"><TR><TD><B>Cardio</B></TD></TR><TR><TD>MET(종류·강도) × 체중 × 시간</TD></TR></TABLE>>];
+  Weight [label=<<TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="5"><TR><TD><B>Weight</B></TD></TR><TR><TD>볼륨 × 0.05 × 계수 + 세트 × 3</TD></TR></TABLE>>];
+  Flexibility [label=<<TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="5"><TR><TD><B>Flexibility</B></TD></TR><TR><TD>MET 2.3 × 체중 × 시간</TD></TR></TABLE>>];
+  Carbs [label=<<TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="5"><TR><TD><B>Carbs</B></TD></TR><TR><TD>곡류 계수 3.82·8.37·4.16</TD></TR></TABLE>>];
+  Protein [label=<<TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="5"><TR><TD><B>Protein</B></TD></TR><TR><TD>육류 계수 4.27·9.02·3.87</TD></TR></TABLE>>];
+  General [label=<<TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="5"><TR><TD><B>General</B></TD></TR><TR><TD>일반 계수 4·9·4</TD></TR></TABLE>>];
+  NutritionFacts [label=<<TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="5"><TR><TD BGCOLOR="#F3E5F5"><B>NutritionFacts</B><BR/><FONT POINT-SIZE="10">불변 객체 + Builder</FONT></TD></TR></TABLE>>];
+  DailyRecord [label=<<TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="6"><TR><TD><B>DailyRecord</B></TD></TR><TR><TD ALIGN="LEFT">- activities : List&lt;Activity&gt;</TD></TR><TR><TD ALIGN="LEFT">+ getActivities() : 읽기 전용</TD></TR></TABLE>>];
+  User [label=<<TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="6"><TR><TD><B>User</B> (final)</TD></TR><TR><TD ALIGN="LEFT">- weightKg, targetCalories …<BR/>- goal : Goal</TD></TR><TR><TD ALIGN="LEFT">+ setWeightKg(double) : 검증<BR/>+ calculateTdee() : double</TD></TR></TABLE>>];
+  Goal [label=<<TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="6"><TR><TD BGCOLOR="#E3F2FD"><FONT POINT-SIZE="10">«interface»</FONT><BR/><B><I>Goal</I></B></TD></TR><TR><TD ALIGN="LEFT"><I>+ getTargetCalories(User)</I><BR/><I>+ recommend(GoalStatus)</I></TD></TR></TABLE>>];
+  AbstractGoal [label=<<TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="6"><TR><TD BGCOLOR="#FFF3E0"><FONT POINT-SIZE="10">«abstract»</FONT><BR/><B><I>AbstractGoal</I></B></TD></TR><TR><TD ALIGN="LEFT">+ getTargetCalories() (final)<BR/><I># calorieOffset() : double</I><BR/><I># advice() : String</I></TD></TR></TABLE>>];
+  WeightLoss [label=<<TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="5"><TR><TD><B>WeightLoss</B><BR/>−300</TD></TR></TABLE>>];
+  MuscleGain [label=<<TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="5"><TR><TD><B>MuscleGain</B><BR/>+300</TD></TR></TABLE>>];
+  Maintenance [label=<<TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="5"><TR><TD><B>Maintenance</B><BR/>0</TD></TR></TABLE>>];
+  ReportService [label=<<TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="6"><TR><TD BGCOLOR="#E8F5E9"><B>ReportService</B></TD></TR><TR><TD ALIGN="LEFT">+ generateReport(DailyRecord) : DailyReport</TD></TR></TABLE>>];
+  RecordRepository [label=<<TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="6"><TR><TD BGCOLOR="#E8F5E9"><B>RecordRepository</B></TD></TR><TR><TD ALIGN="LEFT">+ findOrCreate / findByDate</TD></TR></TABLE>>];
+
+  Workout -> Activity [style=dashed, arrowhead=onormal];
+  Food -> Activity [style=dashed, arrowhead=onormal];
+  Cardio -> Workout [arrowhead=onormal]; Weight -> Workout [arrowhead=onormal]; Flexibility -> Workout [arrowhead=onormal];
+  Carbs -> Food [arrowhead=onormal]; Protein -> Food [arrowhead=onormal]; General -> Food [arrowhead=onormal];
+  Food -> NutritionFacts [dir=back, arrowtail=diamond, constraint=false];
+  DailyRecord -> Activity [arrowhead=odiamond, dir=back, arrowtail=odiamond, arrowhead=none, headlabel="0..*"];
+  DailyRecord -> User [arrowhead=vee];
+  AbstractGoal -> Goal [style=dashed, arrowhead=onormal];
+  WeightLoss -> AbstractGoal [arrowhead=onormal]; MuscleGain -> AbstractGoal [arrowhead=onormal]; Maintenance -> AbstractGoal [arrowhead=onormal];
+  User -> Goal [arrowhead=vee, headlabel="0..1"];
+  RecordRepository -> DailyRecord [dir=back, arrowtail=odiamond, headlabel="0..*"];
+  ReportService -> DailyRecord [style=dashed, arrowhead=vee];
+  {rank=same; Cardio; Weight; Flexibility; Carbs; Protein; General; WeightLoss; MuscleGain; Maintenance}
+}

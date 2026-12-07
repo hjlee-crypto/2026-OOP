@@ -1,0 +1,23 @@
+기능	내용	예외 처리 포인트
+① 사용자 프로필	키·체중·나이·성별·활동량 입력, BMR/TDEE 계산	음수·비정상 값 입력
+② 목표 설정	감량 / 증량 / 유지 → 하루 목표 칼로리·탄단지 비율	목표 미설정 상태 접근
+③ 운동 기록	유산소·근력·유연성 운동별 소모 칼로리 계산	시간·세트 수 0 이하
+④ 식단 기록	음식 검색·추가, 끼니별 섭취 칼로리·영양소 합산	없는 음식 검색
+⑤ 일일 리포트·추천	섭취 vs 소모 vs 목표 비교, 목표별 운동/식단 추천	기록 없는 날짜 조회
+
+
+java version 사용
+
+fitness/
+├── model/        User, Food, Meal, DailyRecord
+├── exercise/     Exercise(추상), Cardio, Strength, Flexibility
+├── goal/         Goal(인터페이스), WeightLoss, MuscleGain, Maintenance
+├── service/      UserService, ExerciseService, MealService, ReportService
+├── repository/   음식 DB, 기록 저장소 (컬렉션 기반)
+└── ui/           ConsoleUI (입출력만 담당)
+
+원리	적용 위치	설계 이유 
+은닉성	User의 체중·키를 private, setWeight()에서 유효성 검사 / DailyRecord의 리스트는 수정 불가 복사본만 반환	잘못된 값으로 칼로리 계산이 깨지는 것 방지
+상속성	Exercise → CardioExercise, StrengthExercise, FlexibilityExercise	이름·시간·날짜 같은 공통 속성은 재사용하고, 계산 방식만 다르게
+다형성	List<Exercise>를 돌면서 calculateCalories() 호출 / Goal 타입으로 목표별 칼로리 계산	운동 종류가 늘어나도 리포트 코드는 수정할 필요 없음
+추상성	abstract class Exercise(추상 메소드 calculateCalories()), interface Goal(getTargetCalories(), recommend()), interface Nutrient(칼로리 제공 객체 공통 규약)	운동/목표마다 "무엇을 해야 하는지" 규약만 정하고 구현은 하위 클래스에 위임

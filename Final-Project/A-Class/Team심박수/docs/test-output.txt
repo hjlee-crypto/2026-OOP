@@ -1,0 +1,24 @@
+PASS 1 manual decimal
+PASS 2 manual invalid
+PASS 3 invalid weight
+PASS 4 BMR
+PASS 5 TDEE
+PASS 6 weight loss
+PASS 7 muscle gain
+PASS 8 minor auto goal rejected
+PASS 9 missing date does not create
+PASS 10 running kcal
+PASS 11 stretching kcal
+PASS 12 invalid duration
+PASS 13 factory all categories
+PASS 14 food energy
+PASS 15 intake/burn
+PASS 16 automatic compares intake
+PASS 17 manual compares net
+PASS 18 date isolation
+PASS 19 delete
+PASS 20 invalid text
+PASS 21 goal target clamped to 1000
+PASS 22 goal recommend polymorphism
+PASS 23 auto goal user cannot become minor
+TOTAL 23 PASS
