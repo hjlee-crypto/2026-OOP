@@ -1,0 +1,89 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<ScrollPane xmlns:fx="http://javafx.com/fxml/1" fx:id="roomView" fx:controller="com.library.controller.RoomReservationController" fitToWidth="true" styleClass="room-page-scroll" stylesheets="@../css/room.css">
+    <content>
+        <VBox spacing="18" styleClass="page, room-page">
+            <VBox spacing="16" styleClass="room-booking-card">
+                <HBox alignment="CENTER_LEFT" spacing="12">
+                    <Label text="팀룸 예약 시스템" styleClass="room-heading" />
+                    <Region HBox.hgrow="ALWAYS" />
+                    <Label fx:id="operatingHoursLabel" styleClass="room-badge" />
+                </HBox>
+                <GridPane hgap="20" vgap="8">
+                    <columnConstraints>
+                        <ColumnConstraints percentWidth="50" hgrow="ALWAYS" />
+                        <ColumnConstraints percentWidth="50" hgrow="ALWAYS" />
+                    </columnConstraints>
+                    <Label text="예약 날짜" styleClass="room-field-label" GridPane.rowIndex="0" />
+                    <Label text="팀룸 선택" styleClass="room-field-label" GridPane.columnIndex="1" GridPane.rowIndex="0" />
+                    <DatePicker fx:id="dateInput" maxWidth="Infinity" GridPane.rowIndex="1" />
+                    <ComboBox fx:id="roomInput" maxWidth="Infinity" promptText="팀룸 선택" GridPane.columnIndex="1" GridPane.rowIndex="1" />
+                </GridPane>
+                <HBox spacing="10" alignment="CENTER_LEFT">
+                    <Label fx:id="slotPolicyLabel" styleClass="room-field-label" />
+                    <Label text="예약 인원" styleClass="room-field-label" />
+                    <TextField fx:id="participantsInput" text="2" promptText="인원" prefWidth="65" />
+                    <Region HBox.hgrow="ALWAYS" />
+                    <Button fx:id="clearSelectionButton" text="선택 초기화" onAction="#handleClearSelection" styleClass="room-refresh" />
+                    <Button fx:id="availabilityButton" text="새로고침" onAction="#handleAvailability" styleClass="room-refresh" />
+                </HBox>
+                <ScrollPane fitToWidth="true" prefHeight="236" minHeight="160" hbarPolicy="NEVER" styleClass="room-slots-scroll">
+                    <content>
+                        <GridPane fx:id="timeSlotGrid" hgap="8" vgap="8">
+                            <columnConstraints>
+                                <ColumnConstraints percentWidth="25" hgrow="ALWAYS" />
+                                <ColumnConstraints percentWidth="25" hgrow="ALWAYS" />
+                                <ColumnConstraints percentWidth="25" hgrow="ALWAYS" />
+                                <ColumnConstraints percentWidth="25" hgrow="ALWAYS" />
+                            </columnConstraints>
+                        </GridPane>
+                    </content>
+                </ScrollPane>
+                <Label fx:id="selectionLabel" text="예약 시작 시간을 선택하세요." styleClass="room-selection" wrapText="true" />
+                <Button fx:id="copySelectionButton" text="선택한 예약 정보 복사" onAction="#handleCopySelection" maxWidth="Infinity" styleClass="room-copy-button" />
+            </VBox>
+            <HBox spacing="10" alignment="CENTER_LEFT">
+                <TextField fx:id="memberIdInput" promptText="예약·취소·내역 조회할 회원 ID" HBox.hgrow="ALWAYS" />
+                <Button fx:id="reserveButton" text="선택 시간 예약" onAction="#handleReserve" styleClass="primary-button" />
+            </HBox>
+            <Label fx:id="statusLabel" text="팀룸과 날짜를 선택해 예약 가능한 시간을 확인하세요." wrapText="true" styleClass="notice" />
+            <HBox spacing="8" alignment="CENTER_LEFT">
+                <Label text="예약 내역" styleClass="section-title" />
+                <Region HBox.hgrow="ALWAYS" />
+                <Button fx:id="memberHistoryButton" text="회원별 내역" onAction="#handleMemberHistory" />
+                <Button fx:id="allHistoryButton" text="전체 내역" onAction="#handleAllHistory" />
+                <Button fx:id="cancelButton" text="선택 예약 취소" onAction="#handleCancel" />
+            </HBox>
+            <TableView fx:id="roomTable" prefHeight="220" minHeight="180">
+                <placeholder><Label text="예약 내역이 없습니다." /></placeholder>
+                <columns>
+                    <TableColumn fx:id="reservationIdColumn" text="예약 ID" prefWidth="130" />
+                    <TableColumn fx:id="roomIdColumn" text="팀룸 ID" prefWidth="100" />
+                    <TableColumn fx:id="memberIdColumn" text="회원 ID" prefWidth="110" />
+                    <TableColumn fx:id="dateColumn" text="날짜" prefWidth="110" />
+                    <TableColumn fx:id="startTimeColumn" text="시작" prefWidth="70" />
+                    <TableColumn fx:id="endTimeColumn" text="종료" prefWidth="70" />
+                    <TableColumn fx:id="participantsColumn" text="인원" prefWidth="60" />
+                    <TableColumn fx:id="stateColumn" text="상태" prefWidth="70" />
+                </columns>
+            </TableView>
+            <TitledPane fx:id="roomManagementPane" text="팀룸 등록·수용 인원 관리" expanded="false">
+                <content>
+                    <VBox spacing="8" styleClass="panel">
+                        <HBox spacing="8">
+                            <TextField fx:id="roomIdInput" promptText="팀룸 ID" HBox.hgrow="ALWAYS" />
+                            <TextField fx:id="roomNameInput" promptText="팀룸 이름" HBox.hgrow="ALWAYS" />
+                            <TextField fx:id="capacityInput" promptText="수용 인원" prefWidth="100" />
+                        </HBox>
+                        <HBox spacing="8">
+                            <Button fx:id="registerRoomButton" text="팀룸 등록" onAction="#handleRegisterRoom" />
+                            <Button fx:id="updateRoomButton" text="팀룸 정보 수정" onAction="#handleUpdateRoom" />
+                        </HBox>
+                    </VBox>
+                </content>
+            </TitledPane>
+            <Label fx:id="reservationPolicyLabel" wrapText="true" styleClass="muted" />
+        </VBox>
+    </content>
+</ScrollPane>

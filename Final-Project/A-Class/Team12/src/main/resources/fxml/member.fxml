@@ -1,0 +1,148 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<VBox xmlns:fx="http://javafx.com/fxml/1"
+      fx:id="memberView"
+      fx:controller="com.library.controller.MemberController"
+      spacing="16"
+      styleClass="page">
+
+    <Label text="회원 관리" styleClass="page-title"/>
+
+    <Label text="회원의 기본 정보와 회원별 대출 내역을 관리할 화면입니다."
+           styleClass="muted"
+           wrapText="true"/>
+
+    <VBox spacing="12" styleClass="panel">
+
+        <Label text="회원 정보" styleClass="section-title"/>
+
+        <GridPane hgap="12" vgap="8">
+
+            <columnConstraints>
+                <ColumnConstraints percentWidth="50" hgrow="ALWAYS"/>
+                <ColumnConstraints percentWidth="50" hgrow="ALWAYS"/>
+            </columnConstraints>
+
+            <Label text="회원 ID (등록 후 변경 불가)"
+                   GridPane.columnIndex="0"
+                   GridPane.rowIndex="0"/>
+
+            <Label text="이름"
+                   GridPane.columnIndex="1"
+                   GridPane.rowIndex="0"/>
+
+            <TextField fx:id="memberIdInput"
+                       promptText="회원 고유 ID"
+                       GridPane.columnIndex="0"
+                       GridPane.rowIndex="1"/>
+
+            <TextField fx:id="nameInput"
+                       promptText="이름"
+                       GridPane.columnIndex="1"
+                       GridPane.rowIndex="1"/>
+
+            <Label text="연락처"
+                   GridPane.columnIndex="0"
+                   GridPane.rowIndex="2"/>
+
+            <Label text="등록일"
+                   GridPane.columnIndex="1"
+                   GridPane.rowIndex="2"/>
+
+            <TextField fx:id="phoneInput"
+                       promptText="예: 010-1234-5678"
+                       GridPane.columnIndex="0"
+                       GridPane.rowIndex="3"/>
+
+            <DatePicker fx:id="registeredAtInput"
+                        promptText="등록일 선택"
+                        maxWidth="Infinity"
+                        GridPane.columnIndex="1"
+                        GridPane.rowIndex="3"/>
+
+        </GridPane>
+
+        <HBox spacing="8" alignment="CENTER_LEFT">
+
+            <Label text="회원 유형"/>
+
+            <ComboBox fx:id="memberTypeInput"
+                      prefWidth="180"/>
+
+        </HBox>
+
+        <HBox spacing="8">
+
+            <Button fx:id="registerMemberButton" text="회원 등록"
+                    onAction="#handleRegister"
+                    styleClass="primary-button"/>
+
+            <Button fx:id="updateMemberButton" text="회원 수정"
+                    onAction="#handleUpdate"/>
+
+            <Button fx:id="loanHistoryButton" text="회원별 대출 내역"
+                    onAction="#handleLoanHistory"/>
+
+            <Button fx:id="clearMemberButton" text="초기화 · 신규 등록"
+                    onAction="#handleClearInput"/>
+
+        </HBox>
+
+    </VBox>
+
+    <HBox spacing="8">
+
+        <TextField fx:id="searchInput"
+                   promptText="이름 또는 회원 ID 검색"
+                   onAction="#handleSearch"
+                   HBox.hgrow="ALWAYS"/>
+
+        <Button fx:id="searchMemberButton" text="회원 검색"
+                onAction="#handleSearch"/>
+
+    </HBox>
+
+    <TableView fx:id="memberTable"
+               VBox.vgrow="ALWAYS"
+               minHeight="150">
+
+        <placeholder>
+            <Label text="등록된 회원이 없습니다."
+                   wrapText="true"/>
+        </placeholder>
+
+        <columns>
+
+            <TableColumn fx:id="memberIdColumn"
+                         text="회원 ID"
+                         prefWidth="180"/>
+
+            <TableColumn fx:id="nameColumn"
+                         text="이름"
+                         prefWidth="180"/>
+
+            <TableColumn fx:id="phoneColumn"
+                         text="연락처"
+                         prefWidth="230"/>
+
+            <TableColumn fx:id="registeredAtColumn"
+                         text="등록일"
+                         prefWidth="160"/>
+
+            <TableColumn fx:id="memberTypeColumn"
+                         text="회원 유형"
+                         prefWidth="110"/>
+
+        </columns>
+
+    </TableView>
+
+    <Label fx:id="statusLabel"
+           text="회원 관리 기능을 사용할 수 있습니다."
+           wrapText="true"
+           styleClass="notice"/>
+
+</VBox>

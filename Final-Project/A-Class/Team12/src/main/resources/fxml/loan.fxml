@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<VBox xmlns:fx="http://javafx.com/fxml/1" fx:id="loanView" fx:controller="com.library.controller.LoanController" spacing="16" styleClass="page">
+    <Label text="대출·반납 관리" styleClass="page-title" />
+    <Label text="학생: 최대 3권·14일 / 교직원: 최대 10권·30일. 대출 상태는 Loan 기록을 기준으로 관리합니다." styleClass="muted" wrapText="true" />
+    <VBox spacing="12" styleClass="panel">
+        <Label text="대출 정보" styleClass="section-title" />
+        <GridPane hgap="12" vgap="8">
+            <columnConstraints>
+                <ColumnConstraints percentWidth="33.33" hgrow="ALWAYS" />
+                <ColumnConstraints percentWidth="33.33" hgrow="ALWAYS" />
+                <ColumnConstraints percentWidth="33.34" hgrow="ALWAYS" />
+            </columnConstraints>
+            <Label text="도서 ID" GridPane.columnIndex="0" GridPane.rowIndex="0" />
+            <Label text="회원 ID" GridPane.columnIndex="1" GridPane.rowIndex="0" />
+            <Label text="대출일" GridPane.columnIndex="2" GridPane.rowIndex="0" />
+            <TextField fx:id="bookIdInput" promptText="대출할 소장본 ID" GridPane.columnIndex="0" GridPane.rowIndex="1" />
+            <TextField fx:id="memberIdInput" promptText="대출할 회원 ID" GridPane.columnIndex="1" GridPane.rowIndex="1" />
+            <DatePicker fx:id="loanDateInput" promptText="대출일 선택" maxWidth="Infinity" GridPane.columnIndex="2" GridPane.rowIndex="1" />
+        </GridPane>
+        <HBox spacing="8">
+            <Button fx:id="borrowButton" text="도서 대출" onAction="#handleBorrow" styleClass="primary-button" />
+            <Label text="반납 예정일은 회원별 대출 기간에 따라 자동으로 계산됩니다." styleClass="muted" wrapText="true" />
+        </HBox>
+        <Separator />
+        <Label text="반납 정보" styleClass="section-title" />
+        <HBox spacing="8">
+            <TextField fx:id="loanIdInput" promptText="반납할 대출 ID" HBox.hgrow="ALWAYS" />
+            <DatePicker fx:id="returnDateInput" promptText="반납일 선택" />
+            <Button fx:id="returnButton" text="도서 반납" onAction="#handleReturn" />
+        </HBox>
+    </VBox>
+    <Label text="대출·반납 이력" styleClass="section-title" />
+    <TableView fx:id="loanTable" VBox.vgrow="ALWAYS" minHeight="150">
+        <placeholder><Label text="대출 기록이 없습니다." wrapText="true" /></placeholder>
+        <columns>
+            <TableColumn fx:id="loanIdColumn" text="대출 ID" prefWidth="120" />
+            <TableColumn fx:id="bookIdColumn" text="도서 ID" prefWidth="120" />
+            <TableColumn fx:id="memberIdColumn" text="회원 ID" prefWidth="120" />
+            <TableColumn fx:id="loanDateColumn" text="대출일" prefWidth="135" />
+            <TableColumn fx:id="dueDateColumn" text="반납 예정일" prefWidth="135" />
+            <TableColumn fx:id="returnDateColumn" text="반납일" prefWidth="135" />
+        </columns>
+    </TableView>
+    <Label fx:id="statusLabel" text="도서와 회원 ID로 대출하거나, 목록에서 대출을 선택해 반납하세요." wrapText="true" styleClass="notice" />
+</VBox>

@@ -1,0 +1,38 @@
+.root {
+    -fx-font-family: "Malgun Gothic", "Noto Sans CJK KR", sans-serif;
+    -fx-font-size: 13px;
+    -fx-background-color: #f3f5f9;
+    -fx-text-fill: #243349;
+}
+.sidebar { -fx-background-color: #172b43; -fx-padding: 30 18 24 18; }
+.brand { -fx-font-size: 25px; -fx-font-weight: bold; -fx-text-fill: white; }
+.sidebar-caption { -fx-text-fill: #b8c9de; -fx-font-size: 12px; }
+.sidebar .separator { -fx-padding: 15 0 15 0; }
+.button {
+    -fx-background-color: #e6ebf2; -fx-text-fill: #263c55;
+    -fx-padding: 9 14 9 14; -fx-background-radius: 6; -fx-cursor: hand;
+}
+.button:hover { -fx-background-color: #d7e0ec; }
+.button:focused { -fx-border-color: #4c7bf4; -fx-border-radius: 6; }
+.nav-button { -fx-background-color: transparent; -fx-text-fill: #dae4f1; -fx-alignment: CENTER_LEFT; -fx-padding: 14; }
+.nav-button:hover { -fx-background-color: #263f5c; }
+.nav-button.selected { -fx-background-color: #3865d8; -fx-text-fill: white; -fx-font-weight: bold; }
+.page { -fx-padding: 28; }
+.page-title { -fx-font-size: 27px; -fx-font-weight: bold; -fx-text-fill: #1b2d45; }
+.section-title { -fx-font-size: 15px; -fx-font-weight: bold; -fx-text-fill: #243349; }
+.muted { -fx-text-fill: #627189; }
+.panel { -fx-background-color: white; -fx-background-radius: 10; -fx-padding: 20; -fx-border-color: #e0e6ef; -fx-border-radius: 10; }
+.primary-button { -fx-background-color: #3865d8; -fx-text-fill: white; }
+.primary-button:hover { -fx-background-color: #2c53bd; }
+.text-field, .date-picker {
+    -fx-background-color: white; -fx-border-color: #cbd5e2;
+    -fx-border-radius: 5; -fx-background-radius: 5;
+}
+.text-field { -fx-padding: 9; }
+.text-field:focused, .date-picker:focused { -fx-border-color: #3865d8; }
+.table-view { -fx-background-color: white; -fx-border-color: #e0e6ef; -fx-border-radius: 6; }
+.table-view .column-header-background, .table-view .column-header { -fx-background-color: #eaf0f8; }
+.table-view .column-header { -fx-padding: 10 3 10 3; }
+.table-view .placeholder .label { -fx-text-fill: #627189; -fx-padding: 20; }
+.table-cell { -fx-padding: 9; }
+.notice { -fx-background-color: #fff3d9; -fx-text-fill: #75551f; -fx-padding: 12; -fx-background-radius: 6; -fx-max-width: Infinity; }

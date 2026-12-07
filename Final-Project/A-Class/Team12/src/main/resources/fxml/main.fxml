@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<BorderPane xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.library.controller.MainController">
+    <left>
+        <VBox spacing="10" prefWidth="210" styleClass="sidebar">
+            <Label text="LIBRARY" styleClass="brand" />
+            <Label text="도서관 통합 관리 시스템" styleClass="sidebar-caption" />
+            <Separator />
+            <Button fx:id="bookNav" text="도서 관리" onAction="#showBooks" maxWidth="Infinity" styleClass="nav-button" />
+            <Button fx:id="memberNav" text="회원 관리" onAction="#showMembers" maxWidth="Infinity" styleClass="nav-button" />
+            <Button fx:id="loanNav" text="대출·반납 관리" onAction="#showLoans" maxWidth="Infinity" styleClass="nav-button" />
+            <Button fx:id="roomNav" text="팀룸 예약 관리" onAction="#showRooms" maxWidth="Infinity" styleClass="nav-button" />
+            <Region VBox.vgrow="ALWAYS" />
+            <Label text="4인 팀 · 4개 핵심 기능" styleClass="sidebar-caption" />
+            <Label text="메모리 저장 · 종료 시 초기화" styleClass="sidebar-caption" wrapText="true" />
+        </VBox>
+    </left>
+    <center><StackPane fx:id="content" /></center>
+</BorderPane>
