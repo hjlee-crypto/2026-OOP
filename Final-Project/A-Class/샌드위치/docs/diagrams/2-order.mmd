@@ -1,0 +1,89 @@
+classDiagram
+    direction TB
+
+    class Cart {
+        -List~MenuItem~ items
+        +add(MenuItem) void
+        +remove(int) MenuItem
+        +getTotalPrice() int
+    }
+
+    class Order {
+        -int id
+        -Customer customer
+        -List~MenuItem~ items
+        -int totalPrice
+        -int discountAmount
+        -int usedPoints
+        -int paidAmount
+        -DiningOption diningOption
+        -Coupon coupon
+        -OrderState state
+        +startPreparing() void
+        +complete() void
+        +cancel() void
+        +isOwnedBy(Customer) boolean
+    }
+
+    class DiningOption {
+        <<enumeration>>
+        DINE_IN
+        TAKE_OUT
+    }
+
+    class OrderState {
+        <<interface>>
+        +getName() String
+        +startPreparing() OrderState
+        +complete() OrderState
+        +cancel() OrderState
+        +isFinished() boolean
+    }
+
+    class AbstractOrderState {
+        <<abstract>>
+        +startPreparing() OrderState
+        +complete() OrderState
+        +cancel() OrderState
+    }
+
+    class ReceivedState {
+        +startPreparing() OrderState
+        +cancel() OrderState
+    }
+    class PreparingState {
+        +complete() OrderState
+    }
+    class CompletedState {
+        +isFinished() boolean
+    }
+    class CancelledState {
+        +isFinished() boolean
+    }
+
+    class MenuItem {
+        <<interface>>
+    }
+    class Customer
+    class Coupon
+    class DiscountPolicy {
+        <<interface>>
+    }
+    class PaymentMethod {
+        <<interface>>
+    }
+
+    Cart o-- "*" MenuItem
+    Order o-- "1..*" MenuItem
+    Order --> "1" Customer
+    Order --> DiningOption
+    Order --> "0..1" Coupon
+    Order --> "1" DiscountPolicy
+    Order --> "1" PaymentMethod
+    Order *-- "1" OrderState : 현재 상태에게 위임
+
+    OrderState <|.. AbstractOrderState
+    AbstractOrderState <|-- ReceivedState
+    AbstractOrderState <|-- PreparingState
+    AbstractOrderState <|-- CompletedState
+    AbstractOrderState <|-- CancelledState

@@ -1,0 +1,34 @@
+sequenceDiagram
+    autonumber
+    actor 고객
+    participant UI as CheckoutScreen
+    participant OS as OrderService
+    participant Cart
+    participant CP as Coupon
+    participant C as Customer
+    participant PM as PaymentMethod
+    participant Repo as OrderRepository
+
+    고객->>UI: 결제하기
+    UI->>UI: chooseDiningOption() / chooseCoupon() / choosePoints() / choosePayment()
+    UI->>OS: placeOrder(customer, cart, dining, coupon, points, payment)
+    OS->>C: ownsPaymentMethod(payment)
+    OS->>Cart: getTotalPrice()
+    Cart-->>OS: total (각 MenuItem.getPrice() 합계)
+    OS->>C: ownsCoupon(coupon)
+    OS->>CP: isUsed() / isApplicable(total)
+    OS->>CP: getPolicy().calculateDiscount(total)
+    OS->>C: usePoints(points)
+    OS->>PM: pay(amount)
+    alt 결제 실패 (잔액·한도 부족)
+        PM-->>OS: PaymentException
+        OS->>C: refundPoints(points)
+        OS-->>UI: PaymentException (쿠폰 미사용, 장바구니 유지)
+    else 결제 성공
+        OS->>CP: use()
+        OS->>Repo: save(new Order(...))  상태 = 접수
+        OS->>Cart: clear()
+        OS-->>UI: Order
+        UI->>UI: context.save()  파일 저장
+        UI->>UI: ReceiptPrinter.print(order)
+    end

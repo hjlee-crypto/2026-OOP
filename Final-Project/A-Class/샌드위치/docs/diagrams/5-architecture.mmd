@@ -1,0 +1,130 @@
+classDiagram
+    direction TB
+
+    class Main {
+        +main(String[])$ void
+    }
+
+    class AppContext {
+        +create(ConsoleInput, DataStore)$ AppContext
+        +save() void
+    }
+
+    class UserVisitor~R~ {
+        <<interface>>
+        +visitCustomer(Customer) R
+        +visitStoreStaff(StoreStaff) R
+    }
+    class ModeFactory {
+        +visitCustomer(Customer) Mode
+        +visitStoreStaff(StoreStaff) Mode
+    }
+    class Mode {
+        <<interface>>
+        +run() void
+    }
+    class CustomerMode {
+        -Customer customer
+        -Cart cart
+        -List~Screen~ screens
+    }
+    class Screen {
+        <<interface>>
+        +title() String
+        +show() void
+    }
+    class CheckoutScreen
+    class MyOrdersScreen
+    class StoreMode {
+        -StoreStaff staff
+    }
+    class ReceiptPrinter
+    class KitchenTicketPrinter
+
+    class WebMain {
+        +main(String[])$ void
+    }
+    class WebServer {
+        +route(method, path, Route) void
+        +startSession(exchange, User) Session
+    }
+    class SessionFactory {
+        +visitCustomer(Customer) Session
+        +visitStoreStaff(StoreStaff) Session
+    }
+    class Session {
+        <<abstract>>
+        +asCustomer() CustomerSession
+        +asStaff() StaffSession
+    }
+    class CustomerSession {
+        -Customer customer
+        -Cart cart
+    }
+    class StaffSession
+    class CustomerApi
+    class StoreApi
+
+    class OrderService {
+        +placeOrder(...) Order
+        +cancel(Order, Customer) void
+        +startPreparing(Order) void
+        +complete(Order) int
+    }
+    class MemberService {
+        +login(String) Optional
+        +signUp(String, String) Customer
+        +createGuest() Guest
+    }
+    class OrderRepository {
+        <<interface>>
+    }
+    class UserRepository {
+        <<interface>>
+    }
+    class MemoryOrderRepository
+    class MemoryUserRepository
+    class DataStore {
+        +save(MemoryUserRepository, MemoryOrderRepository) void
+        +load() Optional
+    }
+
+    Main --> AppContext : 1. 생성·불러오기
+    Main ..> ModeFactory : 2. user.accept(factory).run()
+
+    UserVisitor <|.. ModeFactory
+    ModeFactory ..> CustomerMode : 생성
+    ModeFactory ..> StoreMode : 생성
+    Mode <|.. CustomerMode
+    Mode <|.. StoreMode
+    CustomerMode o-- "*" Screen
+    Screen <|.. CheckoutScreen
+    Screen <|.. MyOrdersScreen
+    CheckoutScreen ..> ReceiptPrinter
+    StoreMode ..> KitchenTicketPrinter
+
+    WebMain --> WebServer
+    WebServer --> AppContext
+    WebServer --> SessionFactory : user.accept(factory)
+    UserVisitor <|.. SessionFactory
+    SessionFactory ..> Session : 생성
+    Session <|-- CustomerSession
+    Session <|-- StaffSession
+    WebServer *-- CustomerApi
+    WebServer *-- StoreApi
+    CustomerApi --> OrderService
+    StoreApi --> OrderService
+
+    CheckoutScreen --> OrderService
+    MyOrdersScreen --> OrderService
+    StoreMode --> OrderService
+    AppContext *-- OrderService
+    AppContext *-- MemberService
+    AppContext *-- DataStore
+
+    OrderService --> OrderRepository
+    MemberService --> UserRepository
+    OrderRepository <|.. MemoryOrderRepository
+    UserRepository <|.. MemoryUserRepository
+    DataStore ..> MemoryOrderRepository : 파일 저장
+    DataStore ..> MemoryUserRepository : 파일 저장

@@ -1,0 +1,127 @@
+classDiagram
+    direction TB
+
+    class MenuItem {
+        <<interface>>
+        +getName() String
+        +getPrice() int
+        +getDetailLines() List
+        +getTicketLines() List
+        +validate() void
+    }
+
+    class Sandwich {
+        -SandwichMenu menu
+        -SandwichSize size
+        -Map selections
+        -Map allOptions
+        -boolean toasted
+        +addIngredient(Ingredient) void
+        +clearIngredients(IngredientType) void
+        +isRecommended(Ingredient) boolean
+        +getExcludedIngredients(IngredientType) List
+        +validate(IngredientType) void
+    }
+
+    class SetMenu {
+        -Sandwich sandwich
+        -Drink drink
+        -SetSideItem side
+        +getSetType() SetType
+        +getSetUpcharge() int
+        +getSavedAmount() int
+    }
+
+    class SideItem {
+        <<abstract>>
+        -String name
+        -int price
+        +getCategoryLabel()* String
+    }
+    class Drink {
+        +int CAN_SET_EXTRA$
+        -boolean can
+        +isCan() boolean
+        +getSetExtra() int
+    }
+    class SetSideItem {
+        <<abstract>>
+        +getSetType()* SetType
+    }
+    class Cookie
+    class WedgePotato
+    class Chips
+
+    class SetType {
+        <<enumeration>>
+        COOKIE
+        WEDGE
+        CHIPS
+        +getUpcharge() int
+    }
+
+    class SandwichMenu {
+        -String name
+        -List fillings
+        -int price15
+        -int price30
+        -Map recommendations
+        +recommend(IngredientType, String...) SandwichMenu
+        +isRecommended(Ingredient) boolean
+        +getPrice(SandwichSize) int
+    }
+
+    class Ingredient {
+        <<abstract>>
+        -String name
+        -int extraPrice
+        +getType()* IngredientType
+        +getExtraPrice() int
+    }
+    class Bread
+    class Cheese
+    class Topping
+    class Vegetable
+    class Sauce
+
+    class IngredientType {
+        <<enumeration>>
+        BREAD
+        CHEESE
+        TOPPING
+        VEGETABLE
+        SAUCE
+        +getMaxCount() int
+        +isRequired() boolean
+    }
+
+    class SandwichSize {
+        <<enumeration>>
+        CM15
+        CM30
+    }
+
+    MenuItem <|.. Sandwich
+    MenuItem <|.. SetMenu
+    MenuItem <|.. SideItem
+    SideItem <|-- Drink
+    SideItem <|-- SetSideItem
+    SetSideItem <|-- Cookie
+    SetSideItem <|-- WedgePotato
+    SetSideItem <|-- Chips
+
+    SetMenu o-- "1" Sandwich
+    SetMenu o-- "1" Drink
+    SetMenu o-- "1" SetSideItem
+    SetSideItem ..> SetType
+
+    Sandwich --> "1" SandwichMenu
+    Sandwich --> SandwichSize
+    Sandwich o-- "*" Ingredient
+
+    Ingredient <|-- Bread
+    Ingredient <|-- Cheese
+    Ingredient <|-- Topping
+    Ingredient <|-- Vegetable
+    Ingredient <|-- Sauce
+    Ingredient ..> IngredientType

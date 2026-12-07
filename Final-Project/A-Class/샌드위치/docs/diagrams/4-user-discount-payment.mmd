@@ -1,0 +1,118 @@
+classDiagram
+    direction TB
+
+    class User {
+        <<abstract>>
+        -String id
+        -String name
+        +getRoleLabel()* String
+        +accept(UserVisitor~R~)* R
+    }
+
+    class Customer {
+        <<abstract>>
+        -List~PaymentMethod~ paymentMethods
+        +isMember()* boolean
+        +getGrade()* MembershipGrade
+        +canUsePoints()* boolean
+        +usePoints(int)* void
+        +refundPoints(int)* void
+        +earnPoints(int)* int
+        +getUsableCoupons()* List
+        +ownsCoupon(Coupon)* boolean
+        +accept(UserVisitor~R~) R
+    }
+
+    class Member {
+        -int points
+        -int totalSpent
+        -MembershipGrade grade
+        -List~Coupon~ coupons
+        +issueCoupon(Coupon) void
+    }
+
+    class Guest {
+        +getGrade() MembershipGrade
+        +usePoints(int) void
+    }
+
+    class StoreStaff {
+        +accept(UserVisitor~R~) R
+    }
+
+    class UserVisitor~R~ {
+        <<interface>>
+        +visitCustomer(Customer) R
+        +visitStoreStaff(StoreStaff) R
+    }
+
+    class MembershipGrade {
+        <<enumeration>>
+        NONE
+        BRONZE
+        SILVER
+        GOLD
+        +calculatePoints(int) int
+        +of(int)$ MembershipGrade
+    }
+
+    class Coupon {
+        -DiscountPolicy policy
+        -boolean used
+        +isApplicable(int) boolean
+        +use() void
+        +restore() void
+    }
+
+    class DiscountPolicy {
+        <<interface>>
+        +getName() String
+        +isApplicable(int) boolean
+        +calculateDiscount(int) int
+    }
+    class NoDiscount
+    class FixedAmountCoupon {
+        -int discountAmount
+        -int minOrderAmount
+    }
+    class RateCoupon {
+        -int percent
+        -int maxDiscount
+    }
+
+    class PaymentMethod {
+        <<interface>>
+        +getName() String
+        +getStatus() String
+        +pay(int) void
+        +refund(int) void
+    }
+    class Rechargeable {
+        <<interface>>
+        +charge(int) void
+    }
+    class CardPayment {
+        -int remainingLimit
+    }
+    class MobilePayment {
+        -int balance
+    }
+
+    User <|-- Customer
+    User <|-- StoreStaff
+    Customer <|-- Member
+    Customer <|-- Guest
+    User ..> UserVisitor : accept()
+
+    Member --> MembershipGrade
+    Member o-- "*" Coupon
+    Customer o-- "*" PaymentMethod
+
+    Coupon --> "1" DiscountPolicy
+    DiscountPolicy <|.. NoDiscount
+    DiscountPolicy <|.. FixedAmountCoupon
+    DiscountPolicy <|.. RateCoupon
+
+    PaymentMethod <|.. CardPayment
+    PaymentMethod <|.. MobilePayment
+    Rechargeable <|.. MobilePayment
