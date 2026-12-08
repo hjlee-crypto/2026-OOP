@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>좌석 예약</title>
+<style>
+  body { font-family: system-ui, sans-serif; max-width: 640px; margin: 24px auto; padding: 0 16px; color: #222; }
+  h2 { margin: 0; }
+  .box { border: 1px solid #ddd; border-radius: 12px; padding: 16px; margin-bottom: 20px; }
+  .box-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+  .aud-row { display: flex; align-items: center; gap: 6px; margin-bottom: 8px; }
+  .aud-label { width: 56px; flex-shrink: 0; }
+  .aud-btns { display: flex; gap: 6px; flex: 1; }
+  .num { flex: 1; min-width: 0; height: 40px; background: #fff; color: #222; border: 1px solid #ddd; border-radius: 8px; font-size: 15px; cursor: pointer; }
+  .num.on { border-color: #d93a1d; color: #d93a1d; background: #fff6f4; font-weight: 700; }
+  .num:disabled { color: #bbb; background: #f6f6f6; cursor: not-allowed; }
+  .reset { background: #fff; color: #222; border: 1px solid #ddd; padding: 6px 10px; }
+  .screen { background: #333; color: #fff; text-align: center; padding: 6px; border-radius: 4px; margin: 16px 0; }
+  .row { display: flex; align-items: center; gap: 4px; margin-bottom: 4px; justify-content: center; }
+  .label { width: 20px; font-weight: bold; }
+  .seat { width: 36px; height: 32px; border: 1px solid #888; border-radius: 6px 6px 2px 2px; background: #e8f0fe; color: #222; cursor: pointer; font-size: 12px; padding: 0; }
+  .seat.premium { background: #fff1c9; border-color: #b8860b; }
+  .seat.taken { background: #bbb; color: #777; cursor: not-allowed; }
+  .seat.selected { background: #1a73e8; color: #fff; border-color: #1a73e8; }
+  button:focus-visible, input:focus-visible { outline: 3px solid #1a73e8; outline-offset: 2px; }
+  .legend { display: flex; gap: 12px; font-size: 13px; justify-content: center; flex-wrap: wrap; margin: 8px 0 16px; }
+  .legend i { display: inline-block; width: 14px; height: 14px; border-radius: 3px; vertical-align: -2px; }
+  .bar { display: flex; justify-content: space-between; align-items: center; margin: 16px 0; flex-wrap: wrap; gap: 8px; }
+  .bar button, #cancelBtn { padding: 8px 14px; border: 0; border-radius: 6px; background: #1a73e8; color: #fff; cursor: pointer; }
+  .bar button:disabled { background: #aaa; cursor: not-allowed; }
+  #cancelBtn { background: #666; }
+  #msg { min-height: 24px; font-weight: 600; }
+  #msg.err { color: #c5221f; } #msg.ok { color: #137333; }
+  input { padding: 7px; width: 90px; }
+  .total { font-weight: 700; margin-top: 6px; }
+  #payBox[hidden] { display: none; }
+  #payBtn { padding: 8px 14px; border: 0; border-radius: 6px; background: #d93a1d; color: #fff; cursor: pointer; margin-top: 10px; }
+  #payBtn:disabled { background: #aaa; cursor: not-allowed; }
+</style>
+</head>
+<body>
+<p><a href="/movies.html">← 영화 다시 선택</a></p>
+<h1>예약</h1>
+<div id="screeningInfo" style="font-weight:600;margin-bottom:12px"></div>
+
+<section class="box" aria-label="관람인원">
+  <div class="box-head">
+    <h2>관람인원</h2>
+    <button class="reset" id="resetBtn" aria-label="관람인원 초기화">↻ 초기화</button>
+  </div>
+  <div id="audience"></div>
+</section>
+
+<h2>좌석 선택</h2>
+<div class="legend">
+  <span><i style="background:#e8f0fe;border:1px solid #888"></i> 일반석(추가요금 없음)</span>
+  <span><i style="background:#fff1c9;border:1px solid #b8860b"></i> 프리미엄석(+3,000원)</span>
+  <span><i style="background:#bbb;border:1px solid #888"></i> 예약됨</span>
+  <span><i style="background:#1a73e8;border:1px solid #1a73e8"></i> 선택함</span>
+</div>
+<div class="screen">SCREEN</div>
+<div id="map"></div>
+
+<div class="bar">
+  <div>관람 인원: <b id="people">0명</b><br>
+       선택 좌석: <b id="picked">없음</b><br>
+       추가요금 합계: <b id="sum">0</b>원</div>
+  <button id="reserveBtn" disabled>선택한 좌석 예약하기</button>
+</div>
+<div id="msg" role="status"></div>
+
+<section class="box" id="payBox" hidden aria-label="결제">
+  <h2>결제</h2>
+  <div id="payInfo" style="color:#555;margin:6px 0"></div>
+  <div id="fare"></div>
+  <label>결제수단
+    <select id="payMethod">
+      <option value="CARD">카드</option>
+      <option value="POINT">포인트</option>
+    </select>
+  </label>
+  <button id="payBtn">결제하기</button>
+</section>
+
+<hr>
+<h2>예약 취소</h2>
+<label>예약 번호 <input id="cancelId" type="number" min="1"></label>
+<button id="cancelBtn">예약 취소하기</button>
+
+<script>
+const SCREENING_ID = Number(new URLSearchParams(location.search).get('screeningId'));
+if (!SCREENING_ID) location.replace('/movies.html');   // 영화 선택 없이 들어오면 영화 선택 화면으로
+const MAX_TOTAL = 8;
+const TYPES = [{ key: 'adult', label: '일반' }, { key: 'youth', label: '청소년' }];
+const count = { adult: 0, youth: 0 };
+let seats = [];
+const selected = new Set();
+let groups = [];                 // 클릭 한 번에 선택된 좌석 묶음들 (예: [['A1','A2'], ['A3']])
+const PER_CLICK = 2;             // 한 번 클릭에 선택되는 좌석 수 (남은 인원이 더 적으면 남은 만큼)
+const REQUIRE_ADJACENT = true;   // 서버 규칙(같은 행 연속 좌석)과 맞춤
+const $ = id => document.getElementById(id);
+const total = () => count.adult + count.youth;
+
+function say(text, ok) { const m = $('msg'); m.textContent = text; m.className = ok ? 'ok' : 'err'; }
+
+async function api(url, options) {
+  const res = await fetch(url, options);
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(data.message || '요청에 실패했습니다.');
+  return data;
+}
+
+async function load() {
+  seats = await api(`/api/screenings/${SCREENING_ID}/seats`);
+  groups = groups.filter(g => g.every(id => seats.find(x => x.id === id)?.available));
+  syncSelected();
+  render();
+}
+
+function syncSelected() { selected.clear(); groups.flat().forEach(id => selected.add(id)); }
+function clearSelection() { groups = []; selected.clear(); }
+
+/* 같은 행의 연속 좌석인지 검사 */
+function isConsecutive(ids) {
+  const list = ids.map(id => seats.find(x => x.id === id)).sort((a, b) => a.number - b.number);
+  return list.every((x, k) => x.row === list[0].row && (k === 0 || x.number === list[k - 1].number + 1));
+}
+
+/* 클릭한 좌석을 포함하는 n개의 연속 좌석을 찾는다. 오른쪽으로 먼저, 안 되면 왼쪽으로 밀어서 찾는다. */
+function findBlock(rowSeats, clicked, n) {
+  const i = rowSeats.indexOf(clicked);
+  for (let start = i; start > i - n; start--) {
+    if (start < 0 || start + n > rowSeats.length) continue;
+    const block = rowSeats.slice(start, start + n);
+    const ok = block.every((x, k) => x.available && !selected.has(x.id)
+      && (k === 0 || x.number === block[k - 1].number + 1));
+    if (ok) return block;
+  }
+  return null;
+}
+
+function renderAudience() {
+  $('audience').innerHTML = '';
+  TYPES.forEach(t => {
+    const other = TYPES.find(x => x.key !== t.key).key;
+    const row = document.createElement('div'); row.className = 'aud-row';
+    row.innerHTML = `<span class="aud-label">${t.label}</span><div class="aud-btns"></div>`;
+    for (let n = 1; n <= MAX_TOTAL; n++) {
+      const b = document.createElement('button');
+      b.className = 'num' + (count[t.key] === n ? ' on' : '');
+      b.textContent = n;
+      b.disabled = n + count[other] > MAX_TOTAL;
+      b.setAttribute('aria-label', `${t.label} ${n}명`);
+      b.setAttribute('aria-pressed', count[t.key] === n);
+      b.onclick = () => {
+        count[t.key] = count[t.key] === n ? 0 : n;
+        clearSelection();   // 인원이 바뀌면 좌석을 다시 고르게 한다
+        render();
+      };
+      row.querySelector('.aud-btns').appendChild(b);
+    }
+    $('audience').appendChild(row);
+  });
+}
+
+function render() {
+  renderAudience();
+  const rows = {};
+  seats.forEach(s => (rows[s.row] ||= []).push(s));
+  $('map').innerHTML = '';
+  Object.keys(rows).forEach(r => {
+    const div = document.createElement('div'); div.className = 'row';
+    div.innerHTML = `<span class="label">${r}</span>`;
+    rows[r].forEach(s => {
+      const b = document.createElement('button');
+      b.className = 'seat' + (s.type === 'PREMIUM' ? ' premium' : '')
+        + (!s.available ? ' taken' : '') + (selected.has(s.id) ? ' selected' : '');
+      b.textContent = s.number;
+      b.disabled = !s.available;
+      b.setAttribute('aria-label', `${s.id} 좌석 ${s.available ? '' : '(예약됨)'}`);
+      b.onclick = () => {
+        if (total() === 0) return say('좌석 선택 전에 관람 인원을 먼저 선택하세요.', false);
+        if (selected.has(s.id)) {                       // 선택한 묶음 취소
+          groups = groups.filter(g => !g.includes(s.id));
+          syncSelected(); say('', true); return render();
+        }
+        const remaining = total() - selected.size;
+        if (remaining === 0)
+          return say('관람 인원만큼 선택했습니다. 바꾸려면 선택한 좌석을 눌러 취소하세요.', false);
+        const size = Math.min(PER_CLICK, remaining);     // 3명이면 2석 → 1석 순서
+        const block = findBlock(rows[r], s, size);
+        if (!block) return say(`이 위치에는 연속된 ${size}석을 선택할 수 없습니다.`, false);
+        const ids = block.map(x => x.id);
+        if (REQUIRE_ADJACENT && !isConsecutive([...selected, ...ids]))
+          return say('선택한 좌석과 같은 행의 연속된 자리여야 합니다.', false);
+        groups.push(ids);
+        syncSelected(); say('', true);
+        render();
+      };
+      div.appendChild(b);
+    });
+    $('map').appendChild(div);
+  });
+  const picked = [...selected];
+  $('people').textContent = total() === 0 ? '0명'
+    : `일반 ${count.adult}명, 청소년 ${count.youth}명 (총 ${total()}명)`;
+  $('picked').textContent = picked.length ? `${picked.join(', ')} (${picked.length}/${total()})` : '없음';
+  $('sum').textContent = picked.reduce((t, id) => t + seats.find(s => s.id === id).surcharge, 0).toLocaleString();
+  $('reserveBtn').disabled = total() === 0 || picked.length !== total();
+}
+
+$('resetBtn').onclick = () => { count.adult = 0; count.youth = 0; clearSelection(); say('', true); render(); };
+
+let lastReservation = null;
+
+async function showFare(r) {
+  const f = await api(`/api/reservations/${r.id}/fare`);
+  const won = n => n.toLocaleString() + '원';
+  $('payInfo').textContent = `예약번호 ${r.id} (${r.seatIds.join(', ')})`;
+  $('fare').innerHTML =
+    `<div>일반 ${r.adultCount}명 · ${won(f.adultTotal)}</div>` +
+    `<div>청소년 ${r.youthCount}명 · ${won(f.youthTotal)}</div>` +
+    `<div>좌석 추가요금 · ${won(f.seatSurcharge)}</div>` +
+    `<div class="total">총 결제 금액 · ${won(f.totalPrice)}</div>`;
+  $('payBtn').disabled = false;
+  $('payBox').hidden = false;
+}
+
+$('reserveBtn').onclick = async () => {
+  try {
+    const r = await api('/api/reservations', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ screeningId: SCREENING_ID, seatIds: [...selected],
+                             adultCount: count.adult, youthCount: count.youth })
+    });
+    clearSelection(); count.adult = 0; count.youth = 0;
+    lastReservation = r;
+    say(`예약 완료! 예약번호 ${r.id} (${r.seatIds.join(', ')}). 아래에서 결제를 진행하세요.`, true);
+    await showFare(r);
+  } catch (e) { say(e.message, false); }
+  await load();
+};
+
+$('payBtn').onclick = async () => {
+  if (!lastReservation) return;
+  try {
+    const p = await api(`/api/reservations/${lastReservation.id}/payment`, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ method: $('payMethod').value, installmentMonths: 0 })
+    });
+    $('payBtn').disabled = true;
+    say(`${p.method} 결제 완료! 결제번호 ${p.paymentId}, 결제 금액 ${p.amount.toLocaleString()}원`, true);
+  } catch (e) { say(e.message, false); }
+};
+
+$('cancelBtn').onclick = async () => {
+  const id = $('cancelId').value;
+  if (!id) return say('취소할 예약 번호를 입력하세요.', false);
+  try {
+    const r = await api(`/api/reservations/${id}`, { method: 'DELETE' });
+    const refunded = r.refundedAmount ? ` 결제(${r.refundedAmount.toLocaleString()}원)도 환불되었습니다.` : '';
+    if (lastReservation && String(lastReservation.id) === String(id)) {
+      lastReservation = null; $('payBox').hidden = true;
+    }
+    say(`예약 ${r.id}번을 취소했습니다. (${r.seatIds.join(', ')})${refunded}`, true);
+  } catch (e) { say(e.message, false); }
+  await load();
+};
+
+async function loadInfo() {
+  try {
+    const sc = await api(`/api/screenings/${SCREENING_ID}`);
+    $('screeningInfo').textContent =
+      `${sc.movieTitle} · ${sc.theaterName} (${sc.theaterTypeLabel}) · ${sc.startTime.replace('T', ' ').slice(0, 16)}`;
+  } catch (e) { $('screeningInfo').textContent = e.message; }
+}
+
+loadInfo();
+load().catch(e => say(e.message, false));
+</script>
+</body>
+</html>

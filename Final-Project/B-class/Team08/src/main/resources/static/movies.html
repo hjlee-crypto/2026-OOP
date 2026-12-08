@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>영화 선택</title>
+<style>
+  body { font-family: system-ui, sans-serif; max-width: 640px; margin: 24px auto; padding: 0 16px; color: #222; }
+  h2 { margin: 0 0 12px; }
+  .box { border: 1px solid #ddd; border-radius: 12px; padding: 16px; margin-bottom: 20px; }
+  .filters { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .filters label { display: flex; flex-direction: column; font-size: 13px; gap: 4px; }
+  .filters .wide { grid-column: 1 / -1; }
+  input, select { padding: 8px; border: 1px solid #ccc; border-radius: 6px; font-size: 14px; }
+  button { padding: 8px 14px; border: 0; border-radius: 6px; background: #1a73e8; color: #fff; cursor: pointer; font-size: 14px; }
+  button.sub { background: #fff; color: #222; border: 1px solid #ddd; }
+  button:focus-visible, input:focus-visible, select:focus-visible { outline: 3px solid #1a73e8; outline-offset: 2px; }
+  .actions { display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
+  .movie { display: flex; justify-content: space-between; align-items: center; gap: 8px; width: 100%;
+           text-align: left; background: #fff; color: #222; border: 1px solid #ddd; border-radius: 8px;
+           padding: 12px; margin-bottom: 8px; }
+  .movie.on { border-color: #1a73e8; background: #f3f7ff; }
+  .movie .meta { font-size: 13px; color: #666; margin-top: 4px; }
+  .score { font-weight: 700; color: #d93a1d; white-space: nowrap; }
+  .tag { display: inline-block; font-size: 12px; padding: 1px 6px; border-radius: 4px; background: #eee; margin-right: 4px; }
+  .tag.adult { background: #fde2e1; color: #c5221f; }
+  dl { display: grid; grid-template-columns: 80px 1fr; gap: 6px 8px; margin: 0 0 12px; }
+  dt { color: #666; }
+  dd { margin: 0; }
+  .times { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 8px; }
+  .time { background: #e8f0fe; color: #222; border: 1px solid #888; text-align: left; line-height: 1.4; }
+  .time.past { background: #f1f1f1; color: #999; border-color: #ccc; }
+  #msg { min-height: 24px; font-weight: 600; }
+  #msg.err { color: #c5221f; } #msg.ok { color: #137333; }
+  .hidden { display: none; }
+</style>
+</head>
+<body>
+<h1>영화 선택</h1>
+
+<section class="box" aria-label="검색">
+  <h2>검색 · 정렬</h2>
+  <div class="filters">
+    <label class="wide">제목 키워드<input id="keyword" placeholder="예: 궤도"></label>
+    <label>장르<select id="genre"><option value="">전체</option></select></label>
+    <label>관람등급<select id="rating"><option value="">전체</option></select></label>
+    <label class="wide">정렬<select id="sort"></select></label>
+  </div>
+  <div class="actions">
+    <button id="searchBtn">검색</button>
+    <button class="sub" id="resetBtn">초기화</button>
+  </div>
+  <div class="actions">
+    <input id="movieId" placeholder="영화 ID (예: M002)" aria-label="영화 ID">
+    <button class="sub" id="idBtn">ID로 찾기</button>
+  </div>
+</section>
+
+<div id="msg" role="status"></div>
+
+<h2>상영작</h2>
+<div id="list"></div>
+
+<section class="box hidden" id="detail" aria-label="영화 상세">
+  <h2 id="dTitle"></h2>
+  <dl id="dInfo"></dl>
+  <h2>상영 회차</h2>
+  <div class="times" id="times"></div>
+</section>
+
+<script>
+const $ = id => document.getElementById(id);
+let currentId = null;
+
+function say(text, ok) { const m = $('msg'); m.textContent = text; m.className = ok ? 'ok' : 'err'; }
+
+/* 좌석 화면과 같은 방식: 실패하면 서버가 준 message로 예외 */
+async function api(url) {
+  const res = await fetch(url);
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(data.message || '요청에 실패했습니다.');
+  return data;
+}
+
+const fmtTime = t => t.slice(5, 16).replace('-', '/').replace('T', ' ');
+const ratingTag = m => `<span class="tag${m.youthAllowed ? '' : ' adult'}">${m.rating}</span>`;
+
+async function loadOptions() {
+  const o = await api('/api/movie-options');
+  o.genres.forEach(g => $('genre').add(new Option(g.label, g.code)));
+  o.ratings.forEach(r => $('rating').add(new Option(r.label, r.code)));
+  o.sorts.forEach(s => $('sort').add(new Option(s.label, s.code)));
+}
+
+/* 1~3. 목록 + 검색·필터 + 정렬 */
+async function search() {
+  const q = new URLSearchParams({ sort: $('sort').value });
+  if ($('keyword').value.trim()) q.set('keyword', $('keyword').value.trim());
+  if ($('genre').value) q.set('genre', $('genre').value);
+  if ($('rating').value) q.set('rating', $('rating').value);
+  try {
+    renderList(await api(`/api/movies?${q}`));
+    say('', true);
+  } catch (e) {            // 검색 결과 없음
+    renderList([]);
+    say(e.message, false);
+  }
+}
+
+function renderList(movies) {
+  $('list').innerHTML = '';
+  movies.forEach(m => {
+    const b = document.createElement('button');
+    b.className = 'movie' + (m.id === currentId ? ' on' : '');
+    b.innerHTML = `<div><b>${m.title}</b>
+        <div class="meta">${ratingTag(m)}${m.genre} · 개봉 ${m.releaseDate} · ${m.id}</div></div>
+      <span class="score">★ ${m.score.toFixed(1)}</span>`;
+    b.onclick = () => showDetail(m.id);
+    $('list').appendChild(b);
+  });
+}
+
+/* 4. 상세 + 5. 회차 목록 */
+async function showDetail(id) {
+  try {
+    const [m, screenings] = await Promise.all([api(`/api/movies/${encodeURIComponent(id)}`),
+                                              api(`/api/movies/${encodeURIComponent(id)}/screenings`)]);
+    currentId = m.id;
+    document.querySelectorAll('.movie').forEach(b => b.classList.toggle('on', b.textContent.includes(m.id)));
+    $('dTitle').textContent = m.title;
+    $('dInfo').innerHTML = `
+      <dt>장르</dt><dd>${m.genre}</dd>
+      <dt>등급</dt><dd>${ratingTag(m)}${m.youthAllowed ? '' : ' 청소년은 예매할 수 없어요'}</dd>
+      <dt>러닝타임</dt><dd>${m.runningTime}분</dd>
+      <dt>개봉일</dt><dd>${m.releaseDate}</dd>
+      <dt>줄거리</dt><dd>${m.synopsis}</dd>`;
+    $('times').innerHTML = '';
+    screenings.forEach(s => {
+      const b = document.createElement('button');
+      b.className = 'time' + (s.past ? ' past' : '');
+      b.innerHTML = `<b>${fmtTime(s.startTime)}</b> ~${s.endTime.slice(11, 16)}${s.morning ? ' <span class="tag">조조</span>' : ''}`
+        + `<br>${s.theaterName} · ${s.theaterTypeLabel}${s.past ? ' (지난 회차)' : ''}`;
+      b.onclick = () => selectScreening(s.id);
+      $('times').appendChild(b);
+    });
+    $('detail').classList.remove('hidden');
+    $('detail').scrollIntoView({ behavior: 'smooth' });
+    say('', true);
+  } catch (e) { say(e.message, false); }   // 존재하지 않는 영화 ID
+}
+
+/* 5~6. 회차 선택 → 서버 확인(지난 회차면 예외) → 좌석 화면으로 회차 번호 전달 */
+async function selectScreening(id) {
+  try {
+    await api(`/api/screenings/${id}`);
+    location.href = `/index.html?screeningId=${id}`;
+  } catch (e) { say(e.message, false); }
+}
+
+$('searchBtn').onclick = search;
+$('keyword').onkeydown = e => { if (e.key === 'Enter') search(); };
+$('resetBtn').onclick = () => { $('keyword').value = ''; $('genre').value = ''; $('rating').value = '';
+                               $('sort').selectedIndex = 0; search(); };
+$('idBtn').onclick = () => $('movieId').value.trim() ? showDetail($('movieId').value.trim()) : say('영화 ID를 입력하세요.', false);
+$('movieId').onkeydown = e => { if (e.key === 'Enter') $('idBtn').click(); };
+
+loadOptions().then(search).catch(e => say(e.message, false));
+</script>
+</body>
+</html>
